@@ -9,8 +9,13 @@ const ORBIT_SPEED := 0.66
 const DELIVERY_TIME := 0.5
 const PICKUP_ALTITUDE := 26.0
 const PICKUP_ANGLE := 0.075
-const RESPAWN_DELAY := 1.6
-const SURFACE_POPULATION := 8
+const SPAWN_INTERVAL := 2.4
+const MAX_SURFACE_BABIES := 3
+const MIN_SPAWN_LEAD := ORBIT_SPEED * 1.25
+const MAX_SPAWN_LEAD := ORBIT_SPEED * 5.5
+const MIN_SPAWN_SPACING := ORBIT_SPEED * 0.95
+const MAX_DELIVERY_LEAD := ORBIT_SPEED * 4.0
+const MAX_LOSSES := 3
 
 const BABY_TEXTURE := preload("res://resources/art/duck_baby.png")
 const LAND_TEXTURES := [
@@ -40,7 +45,11 @@ const SPAWN_SLOTS := [345, 12, 55, 68, 88, 99, 153, 174, 194, 226, 248, 279, 302
 @onready var planet: Node2D = $Planet
 @onready var duck: Node2D = $Duck
 @onready var stack_mount: Node2D = $Duck/Stack
-@onready var hud: CanvasLayer = $HUD
+@onready var planet_babies: Node2D = $Planet/Babies
+@onready var losses_label: Label = $HUD/Losses
+@onready var game_over: Control = $HUD/GameOver
+@onready var final_score: Label = $HUD/GameOver/FinalScore
+@onready var tap_hint: Label = $HUD/TapHint
 @onready var score_label: Label = $HUD/Score
 @onready var target_label: Label = $HUD/Target
 @onready var target_icon: Sprite2D = $HUD/TargetBaby
@@ -50,9 +59,30 @@ var orbit_angle := deg_to_rad(310.0)
 var altitude := 0.0
 var radial_speed := 0.0
 var delivery_elapsed := 0.0
-var respawn_remaining := RESPAWN_DELAY
+var spawn_remaining := SPAWN_INTERVAL
+var losses := 0
 var stack: Array[Sprite2D] = []
-var surface_babies: Dictionary[int, Sprite2D] = {}
+var surface_babies: Dictionary[int, SurfaceBaby] = {}
+
+
+class SurfaceBaby extends Node2D:
+	const LIFETIME := 10.0
+	const BAR_SIZE := Vector2(24, 4)
+
+	var baby: Sprite2D
+	var time_left := LIFETIME
+
+	func _draw() -> void:
+		var fraction := clampf(time_left / LIFETIME, 0.0, 1.0)
+		var bar_position := Vector2(-BAR_SIZE.x / 2.0, -19)
+		var fill_color := Color("#89efab")
+		if fraction <= 0.25:
+			fill_color = Color("#ff645e")
+		elif fraction <= 0.5:
+			fill_color = Color("#ffcb6e")
+		draw_rect(Rect2(bar_position - Vector2.ONE, BAR_SIZE + Vector2(2, 2)), Color("#13192b"))
+		draw_rect(Rect2(bar_position, BAR_SIZE), Color("#47536b"))
+		draw_rect(Rect2(bar_position, Vector2(BAR_SIZE.x * fraction, BAR_SIZE.y)), fill_color)
 
 
 func _ready() -> void:
@@ -64,16 +94,29 @@ func _ready() -> void:
 		_draw_coast(zone)
 	$Planet/Artwork/Clouds.move_to_front()
 	if not OS.has_feature("mobile"):
-		$HUD/TapHint.text = "Click or press Space to flap"
-	_spawn_baby(345, 2)
-	_spawn_baby(12, 1)
-	_spawn_baby(55, 0)
-	_spawn_baby(88, 4)
-	_spawn_baby(153, 3)
-	_spawn_baby(194, 2)
-	_spawn_baby(226, 5)
-	_spawn_baby(279, 3)
+		tap_hint.text = "Click or press Space to flap"
+		$HUD/GameOver/RetryHint.text = "Click or press Space to retry"
 	Global.score_changed.connect(_update_score)
+	_reset_run()
+
+
+func _reset_run() -> void:
+	for holder: Node2D in [planet_babies, stack_mount]:
+		for child in holder.get_children():
+			holder.remove_child(child)
+			child.queue_free()
+	stack.clear()
+	surface_babies.clear()
+	orbit_angle = deg_to_rad(310.0)
+	altitude = 0.0
+	radial_speed = 0.0
+	delivery_elapsed = 0.0
+	delivery_meter.size.x = 0.0
+	spawn_remaining = SPAWN_INTERVAL
+	losses = 0
+	_update_losses()
+	_spawn_baby(345, 2)
+	_spawn_baby(55, 0)
 	_update_flight_pose()
 	_update_stack_display()
 
@@ -91,6 +134,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("flap") and not (touch and touch.pressed and touch.index == 0):
 		return
 	get_viewport().set_input_as_handled()
+	if Global.is_game_over():
+		_reset_run()
+		game_over.hide()
+		tap_hint.show()
 	if not Global.is_playing():
 		Global.start_game()
 		$HUD/Intro.hide()
@@ -109,7 +156,9 @@ func _physics_process(delta: float) -> void:
 	_update_flight_pose()
 	_collect_surface_baby()
 	_advance_delivery(delta)
-	_respawn_surface_babies(delta)
+	_age_surface_babies(delta)
+	if Global.is_playing():
+		_try_spawn_surface_baby(delta)
 
 
 func _update_flight_pose() -> void:
@@ -149,28 +198,89 @@ func _spawn_baby(degrees: int, zone: int) -> void:
 	baby.texture = BABY_TEXTURE
 	baby.material = COLORS[zone]
 	baby.scale = Vector2.ONE * 0.025
-	baby.position = Vector2.UP.rotated(angle) * (PLANET_RADIUS + 12.0)
-	baby.rotation = angle
-	baby.z_index = 2
-	planet.add_child(baby)
-	surface_babies[degrees] = baby
+
+	var waiting := SurfaceBaby.new()
+	waiting.baby = baby
+	waiting.position = Vector2.UP.rotated(angle) * (PLANET_RADIUS + 12.0)
+	waiting.rotation = angle
+	waiting.z_index = 2
+	waiting.add_child(baby)
+	planet_babies.add_child(waiting)
+	surface_babies[degrees] = waiting
 
 
-func _respawn_surface_babies(delta: float) -> void:
-	if surface_babies.size() >= SURFACE_POPULATION:
-		respawn_remaining = RESPAWN_DELAY
+func _age_surface_babies(delta: float) -> void:
+	for degrees: int in surface_babies.keys():
+		var waiting := surface_babies[degrees]
+		waiting.time_left -= delta
+		if waiting.time_left > 0.000001:
+			waiting.queue_redraw()
+			continue
+
+		surface_babies.erase(degrees)
+		waiting.queue_redraw()
+		var fade := waiting.create_tween()
+		fade.tween_property(waiting, "scale", Vector2.ZERO, 0.25)
+		fade.tween_callback(waiting.queue_free)
+		losses += 1
+		_update_losses()
+		Global.baby_land_lost.emit()
+		if losses == MAX_LOSSES:
+			Global.end_game(Global.score)
+			final_score.text = "%d delivered" % Global.score
+			tap_hint.hide()
+			game_over.show()
+			return
+
+
+func _update_losses() -> void:
+	losses_label.text = "%d / %d lost" % [losses, MAX_LOSSES]
+
+
+func _try_spawn_surface_baby(delta: float) -> void:
+	spawn_remaining = maxf(spawn_remaining - delta, 0.0)
+	if spawn_remaining > 0.0 or surface_babies.size() >= MAX_SURFACE_BABIES:
 		return
-	respawn_remaining -= delta
-	if respawn_remaining > 0.0:
-		return
 
-	var empty_slots: Array[int] = []
+	var slots: Array[int] = []
 	for degrees: int in SPAWN_SLOTS:
-		if not surface_babies.has(degrees) and absf(angle_difference(orbit_angle, deg_to_rad(degrees))) > 0.4:
-			empty_slots.append(degrees)
-	if not empty_slots.is_empty():
-		_spawn_baby(empty_slots.pick_random(), randi_range(0, COLORS.size() - 1))
-		respawn_remaining = RESPAWN_DELAY
+		var lead := fposmod(deg_to_rad(degrees) - orbit_angle, TAU)
+		if lead >= MIN_SPAWN_LEAD and lead <= MAX_SPAWN_LEAD and _has_spawn_spacing(degrees):
+			slots.append(degrees)
+	if slots.is_empty():
+		return
+
+	var slot: int = slots.pick_random()
+	_spawn_baby(slot, _pick_delivery_zone(deg_to_rad(slot)))
+	spawn_remaining = SPAWN_INTERVAL
+
+
+func _has_spawn_spacing(degrees: int) -> bool:
+	for occupied: int in surface_babies:
+		if absf(angle_difference(deg_to_rad(occupied), deg_to_rad(degrees))) < MIN_SPAWN_SPACING:
+			return false
+	return true
+
+
+func _pick_delivery_zone(pickup_angle: float) -> int:
+	var nearby: Array[int] = []
+	var first_zone := 0
+	var first_entry := INF
+	for zone in COASTS.size():
+		var coast: Vector2 = COASTS[zone]
+		var entry := fposmod(deg_to_rad(coast.x) - pickup_angle, TAU)
+		var exit_angle := fposmod(deg_to_rad(coast.y) - pickup_angle, TAU)
+		# A coast already under the pickup only counts if there is time left to deliver.
+		if exit_angle < entry and exit_angle >= ORBIT_SPEED * DELIVERY_TIME:
+			entry = 0.0
+		if entry < first_entry:
+			first_zone = zone
+			first_entry = entry
+		if entry <= MAX_DELIVERY_LEAD:
+			nearby.append(zone)
+	if nearby.is_empty() or randf() < 0.7:
+		return first_zone
+	return nearby.pick_random()
 
 
 func _collect_surface_baby() -> void:
@@ -178,9 +288,11 @@ func _collect_surface_baby() -> void:
 		return
 	for degrees: int in surface_babies:
 		if absf(angle_difference(orbit_angle, deg_to_rad(degrees))) <= PICKUP_ANGLE:
-			var baby := surface_babies[degrees]
+			var waiting := surface_babies[degrees]
+			var baby := waiting.baby
 			surface_babies.erase(degrees)
 			baby.reparent(stack_mount, false)
+			waiting.queue_free()
 			baby.rotation = 0.0
 			stack.append(baby)
 			delivery_elapsed = 0.0
@@ -201,7 +313,7 @@ func _advance_delivery(delta: float) -> void:
 
 func _deliver_top_baby() -> void:
 	var baby: Sprite2D = stack.pop_back()
-	baby.reparent(planet)
+	baby.reparent(planet_babies)
 	var landing := Vector2.UP.rotated(orbit_angle) * (PLANET_RADIUS - 3.0)
 	baby.z_index = 4
 	_add_parachute(baby)
