@@ -35,6 +35,7 @@ var burn_material: ShaderMaterial
 var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
 var _flame: Sprite2D
+var _touching_duck: bool = false
 var _flame_heat: float = 0.0
 
 @onready var sprite: Sprite2D = $"Sprite2D"
@@ -52,6 +53,7 @@ func _notification(what: int) -> void:
 func _ready() -> void:
 	add_to_group("babies")
 	area2d.connect("area_entered", _on_area_entered)
+	area2d.area_exited.connect(_on_area_exited)
 	Global.baby_spawn.emit()
 
 	_set_target_zone()
@@ -68,6 +70,8 @@ func _physics_process(delta: float) -> void:
 		_update_rotation()
 		position += delta * fall_direction * fall_speed
 		_update_burning()
+		if _touching_duck and not is_collected:
+			_try_board()
 	_sample_line_texture()
 	# Also shown while a dropped baby falls to its zone.
 	line.visible = is_falling and not is_resolved
@@ -273,6 +277,18 @@ func _set_burn_transparency(value: float) -> void:
 		burn_material.set_shader_parameter("transparency", value)
 
 
+func _on_area_exited(area: Area2D) -> void:
+	if area.is_in_group("duck"):
+		_touching_duck = false
+
+
+## Boards the duck if it has room. Retried every frame while touching, so a
+## baby that met a full duck is still picked up once a slot frees.
+func _try_board() -> void:
+	if duck.baby_array.size() < Duck.BABY_CAPACITY:
+		duck.add_baby.call_deferred(self)
+
+
 func _on_area_entered(area: Area2D):
 	if area.is_in_group("earth"):
 		# Max volume when touching earth
@@ -293,8 +309,8 @@ func _on_area_entered(area: Area2D):
 
 	if not is_collected:
 		if area.is_in_group("duck"):
-			line.hide()
-			duck.add_baby.call_deferred(self)
+			_touching_duck = true
+			_try_board()
 			return
 		if area.is_in_group("earth"):
 			_lost()

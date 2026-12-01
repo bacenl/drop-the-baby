@@ -71,7 +71,7 @@ func _broadcast_cargo() -> void:
 
 
 func add_baby(baby: Baby) -> void:
-	if baby_array.size() >= BABY_CAPACITY:
+	if baby.is_collected or baby_array.size() >= BABY_CAPACITY:
 		return
 
 	Global.baby_collected.emit()
