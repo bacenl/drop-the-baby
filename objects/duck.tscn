@@ -167,10 +167,10 @@ texture = SubResource("ViewportTexture_ka7s4")
 
 [node name="SubViewport" type="SubViewport" parent="DuckTexture"]
 transparent_bg = true
-size = Vector2i(1024, 1024)
+size = Vector2i(512, 512)
 
 [node name="DuckContainer" type="Node2D" parent="DuckTexture/SubViewport"]
-position = Vector2(512, 512)
+position = Vector2(256, 256)
 rotation = 0.08726646
 scale = Vector2(0.2, 0.2)
 
