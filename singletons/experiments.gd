@@ -95,6 +95,17 @@ func ids() -> Array[StringName]:
 	return result
 
 
+## Tests that still offer a choice. A decided test may keep a single variant
+## (so existing reads keep working) until its losing branches are deleted; those
+## are hidden from Settings.
+func open_ids() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for id in ids():
+		if definition(id).variants.size() > 1:
+			result.append(id)
+	return result
+
+
 func definition(id: StringName) -> Dictionary:
 	return _definitions.get(id, {})
 

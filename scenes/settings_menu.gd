@@ -98,7 +98,7 @@ func _on_main_menu_pressed() -> void:
 
 
 func _build_experiment_rows() -> void:
-	var ids := Experiments.ids()
+	var ids := Experiments.open_ids()
 	_experiments_header.visible = not ids.is_empty()
 	_reset_button.visible = not ids.is_empty()
 	_experiment_scroll.visible = not ids.is_empty()
@@ -133,7 +133,7 @@ func _build_experiment_rows() -> void:
 ## search skips rows that are scrolled out of view.
 func _chain_focus() -> void:
 	var chain: Array[Control] = [_sound_button]
-	for id in Experiments.ids():
+	for id in Experiments.open_ids():
 		chain.append(_experiment_buttons[id])
 	chain.append(_reset_button)
 	for i in range(1, chain.size()):
