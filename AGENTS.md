@@ -23,6 +23,11 @@ If a UX or gameplay decision has more than one strong candidate, build **all** o
 
 Don't delete a losing variant without asking the user.
 
+## UI work
+Follow the `game-ui-design` skill (`.claude/skills/game-ui-design/SKILL.md`, vendored from
+LuBolin/game-development-skills @ 4ae7f29): SVG mockup → render and inspect → native Controls →
+compare in-engine screenshots. Mockups and notes go in `design/ui/` (contains `.gdignore`).
+
 ## Conventions
 - Cross-scene communication goes through `Global` signals, not long node paths.
 - Static types in new code. Follow gdlint's member order and naming (consts UPPER_CASE).
