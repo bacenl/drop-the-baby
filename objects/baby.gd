@@ -2,14 +2,10 @@ class_name Baby
 extends Node2D
 
 const DEFAULT_FALL_SPEED: float = 0.18
-const COMET_MATERIAL: ShaderMaterial = preload(
-	"res://resources/shaders/baby_comet_trail_material.tres"
-)
-## "comet" trail: length is the distance covered in this many seconds (world px, clamped).
+## Comet trail length is the distance covered in this many seconds (world px, clamped).
 const COMET_SECONDS: float = 0.6
 const COMET_MIN_LENGTH: float = 55.0
 const COMET_MAX_LENGTH: float = 170.0
-const COMET_WIDTH: float = 40.0
 const FLAME_MATERIAL: ShaderMaterial = preload("res://resources/shaders/flame_plume_material.tres")
 ## Planet surface radius (world px); burn progress runs from duck.MAX_RADIUS to here.
 const EARTH_RADIUS: float = 63.0
@@ -36,9 +32,7 @@ var is_burning: bool = false
 var burn_material: ShaderMaterial
 var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
-var _streak_material: Material
 var _flame: Sprite2D
-var _streak_width: float
 
 @onready var sprite: Sprite2D = $"Sprite2D"
 @onready var line: Line2D = $"Line2D"
@@ -58,10 +52,8 @@ func _ready() -> void:
 	Global.baby_spawn.emit()
 
 	_set_target_zone()
-	_streak_material = line.material
-	_streak_width = line.width
-	_apply_trail_style()
-	Experiments.changed.connect(_on_experiment_changed)
+	var trail := line.material as ShaderMaterial
+	trail.set_shader_parameter("tint", Global.zone_color(target_zone))
 
 	fall_direction = Global.CENTER - position
 	fall_speed = DEFAULT_FALL_SPEED
@@ -74,8 +66,8 @@ func _physics_process(delta: float) -> void:
 		position += delta * fall_direction * fall_speed
 		_update_burning()
 	_sample_line_texture()
-	# Comet trails also show while a dropped baby falls to its zone.
-	line.visible = is_falling and not is_resolved and (not is_collected or _is_comet())
+	# Also shown while a dropped baby falls to its zone.
+	line.visible = is_falling and not is_resolved
 
 
 func _update_rotation() -> void:
@@ -196,31 +188,9 @@ func _stop_burn_audio() -> void:
 
 
 func _sample_line_texture() -> void:
-	var length := fall_direction.length()
-	if _is_comet():
-		var speed := fall_direction.length() * fall_speed
-		length = clampf(speed * COMET_SECONDS, COMET_MIN_LENGTH, COMET_MAX_LENGTH) / scale.y
+	var speed := fall_direction.length() * fall_speed
+	var length := clampf(speed * COMET_SECONDS, COMET_MIN_LENGTH, COMET_MAX_LENGTH) / scale.y
 	line.points = [Vector2.ZERO, Vector2(0, -length)]
-
-
-func _is_comet() -> bool:
-	return Experiments.is_variant(&"baby_trail", &"comet")
-
-
-func _on_experiment_changed(id: StringName, _variant: StringName) -> void:
-	if id == &"baby_trail":
-		_apply_trail_style()
-
-
-func _apply_trail_style() -> void:
-	if _is_comet():
-		var comet := COMET_MATERIAL.duplicate() as ShaderMaterial
-		comet.set_shader_parameter("tint", Global.zone_color(target_zone))
-		line.material = comet
-		line.width = COMET_WIDTH
-	else:
-		line.material = _streak_material
-		line.width = _streak_width
 
 
 func _success() -> void:

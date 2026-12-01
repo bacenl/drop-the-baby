@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dwi62t7j85aiq" path="res://objects/baby.gd" id="1_nuvtx"]
 [ext_resource type="Material" uid="uid://dhgi6bsrrsrcp" path="res://resources/shaders/preset_colors/color_5.tres" id="2_atoqb"]
 [ext_resource type="Texture2D" uid="uid://dnv6tmda4xwkh" path="res://resources/art/duck_baby.png" id="2_nuvtx"]
-[ext_resource type="Material" uid="uid://cb1g6eudnmxra" path="res://resources/shaders/baby_trail_galactic_material.tres" id="4_uxe4x"]
+[ext_resource type="Material" path="res://resources/shaders/baby_comet_trail_material.tres" id="4_uxe4x"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_uxe4x"]
 radius = 15.0
@@ -31,7 +31,7 @@ shape = SubResource("CapsuleShape2D_uxe4x")
 z_index = -10
 material = ExtResource("4_uxe4x")
 position = Vector2(1, 0)
-width = 30.0
+width = 40.0
 texture_mode = 2
 joint_mode = 2
 begin_cap_mode = 2
