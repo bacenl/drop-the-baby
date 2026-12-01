@@ -1,31 +1,25 @@
 class_name Duck
 extends Node2D
 
-const BASE_SPEED: float = 8
 const BABY_CAPACITY: int = 5
-const VERTICAL_ACCELERATION: float = 500
-const MIN_RADIUS: float = 150
-const MAX_RADIUS: float = 265
+const MIN_RADIUS: float = DuckMotion.MIN_RADIUS
+const MAX_RADIUS: float = DuckMotion.MAX_RADIUS
 const TRAIL_POINT_COUNT: int = 30
 const TRAIL_POINT_LIFETIME: float = 0.5
 ## Catmull-Rom points inserted per trail segment to hide per-frame corners.
 const TRAIL_SUBDIVISIONS: int = 3
-## "eased" vertical motion: how fast radial speed ramps toward +/-VERTICAL_ACCELERATION.
-const RADIAL_EASE_ACCELERATION: float = 5000.0
 ## "tilt": fraction of the true heading angle applied, and how fast it follows.
 const TILT_AMOUNT: float = 0.6
 const TILT_RESPONSE: float = 12.0
 
-var curr_radius: float
-var curr_speed: float
-var theta_rad: float = 0
+## Orbit state and movement rules (shared with SpawnPlanner).
+var motion := DuckMotion.new()
 var local_x_offset_array = [-5, -5, -10, -15, -25]
 var y_offset = -20
 var local_y_offset_array = [y_offset, y_offset * 2, y_offset * 3, y_offset * 4, y_offset * 5]
 var baby_array: Array[Baby] = []
 var trail_points: Array[Dictionary] = []  # {position: Vector2, age: float}
 var trail_fading: bool = false
-var radial_velocity: float = 0.0  # px/s, positive = away from the planet
 var tilt: float = 0.0
 
 @onready var jail: Node2D = $Jail
@@ -36,8 +30,6 @@ var tilt: float = 0.0
 func _ready() -> void:
 	add_to_group("duck_player")
 	position = Vector2(0, -MIN_RADIUS)
-	curr_radius = MIN_RADIUS
-	curr_speed = BASE_SPEED
 
 	Global.game_ended.connect(_on_game_ended)
 	Global.game_started.connect(_on_game_started)
@@ -51,16 +43,15 @@ func _physics_process(delta: float) -> void:
 
 	if not Global.is_playing():
 		return
-	_handle_input(delta)
+	if Input.is_action_just_pressed("drop"):
+		_drop_baby()
 
+	var heading := motion.theta
+	var eased := Experiments.is_variant(&"duck_vertical_motion", &"eased")
+	motion.step(Input.is_action_pressed("accelerate"), eased, delta)
 	_update_tilt(delta)
-	rotation = theta_rad + tilt
-	# speed interpolation: faster when closer (min radius), slower when farther (max radius)
-	var t = (curr_radius - MIN_RADIUS) / (MAX_RADIUS - MIN_RADIUS)
-	curr_speed = lerp(10.0, 8.0, t)
-	theta_rad += curr_speed / curr_radius * 60 * delta  # omega = v/r, theta = theta_0 + d_omega * t
-	position.x = curr_radius * sin(theta_rad)
-	position.y = -curr_radius * cos(theta_rad)
+	rotation = heading + tilt
+	position = motion.position()
 
 
 func get_next_baby_target() -> int:
@@ -126,31 +117,12 @@ func _update_baby_positions() -> void:
 		baby_array[i].position = Vector2(local_x_offset_array[i], local_y_offset_array[i])
 
 
-func _handle_input(delta: float) -> void:
-	var target_velocity := VERTICAL_ACCELERATION
-	if Input.is_action_pressed("accelerate"):
-		target_velocity = -VERTICAL_ACCELERATION
-	if Experiments.is_variant(&"duck_vertical_motion", &"eased"):
-		radial_velocity = move_toward(
-			radial_velocity, target_velocity, RADIAL_EASE_ACCELERATION * delta
-		)
-	else:
-		radial_velocity = target_velocity
-	curr_radius += radial_velocity * delta
-	if curr_radius <= MIN_RADIUS or curr_radius >= MAX_RADIUS:
-		curr_radius = clamp(curr_radius, MIN_RADIUS, MAX_RADIUS)
-		radial_velocity = 0.0
-
-	if Input.is_action_just_pressed("drop"):
-		_drop_baby()
-
-
 func _update_tilt(delta: float) -> void:
 	var target := 0.0
 	if Experiments.is_variant(&"duck_tilt", &"on"):
 		# Heading in the duck's local frame: +x is forward along the orbit, -y is outward.
-		var tangential := curr_speed * 60.0
-		target = atan2(-radial_velocity, tangential) * TILT_AMOUNT
+		var tangential := motion.speed * DuckMotion.SPEED_SCALE
+		target = atan2(-motion.radial_velocity, tangential) * TILT_AMOUNT
 	tilt = lerp_angle(tilt, target, 1.0 - exp(-TILT_RESPONSE * delta))
 
 
