@@ -95,6 +95,7 @@ func _update_burning() -> void:
 	# Start burning when past duck's max radius
 	if distance_from_center < duck.MAX_RADIUS and not is_burning:
 		is_burning = true
+		Global.baby_ignited.emit()
 		# Start burning audio at 20% volume
 		burn_audio_player = AudioStreamPlayer2D.new()
 		burn_audio_player.stream = burning_sound
@@ -312,6 +313,8 @@ func _on_area_entered(area: Area2D):
 	if not is_collected:
 		if area.is_in_group("duck"):
 			_touching_duck = true
+			if duck.baby_array.size() >= Duck.BABY_CAPACITY:
+				Global.cargo_full_bump.emit()
 			_try_board()
 			return
 		if area.is_in_group("earth"):

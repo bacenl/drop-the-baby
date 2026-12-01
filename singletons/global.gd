@@ -27,6 +27,18 @@ signal baby_dropped
 signal baby_success
 signal baby_lost
 
+# Feedback signals (sound and juice hooks; no gameplay effect)
+## A falling baby touched the duck while its cargo was full.
+signal cargo_full_bump
+## Drop was pressed with nothing carried.
+signal drop_empty
+## A falling, uncaught baby caught fire.
+signal baby_ignited
+## The duck caught a baby that was on fire.
+signal baby_rescued
+## The dive key was pressed.
+signal dive_started
+
 # Baby queue
 signal update_next_duck(int)
 ## Zones of every carried baby in drop order (index 0 drops next). Empty when not carrying.

@@ -45,6 +45,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("drop"):
 		_drop_baby()
+	if Input.is_action_just_pressed("accelerate"):
+		Global.dive_started.emit()
 
 	var heading := motion.theta
 	var eased := Experiments.is_variant(&"duck_vertical_motion", &"eased")
@@ -75,6 +77,8 @@ func add_baby(baby: Baby) -> void:
 		return
 
 	Global.baby_collected.emit()
+	if baby.is_burning:
+		Global.baby_rescued.emit()
 
 	baby_array.append(baby)
 	baby.get_parent().remove_child(baby)
@@ -91,6 +95,7 @@ func add_baby(baby: Baby) -> void:
 
 func _drop_baby() -> void:
 	if baby_array.is_empty():
+		Global.drop_empty.emit()
 		return
 
 	Global.baby_dropped.emit()
