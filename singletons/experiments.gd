@@ -49,6 +49,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"on",
 		"description": "Tilt the duck's nose along its climb/dive direction.",
 	},
+	{
+		"id": &"duck_trail",
+		"label": "Duck trail",
+		"variants": [&"ribbon", &"tapered"],
+		"default": &"tapered",
+		"description": "Constant-width ribbon, or a trail that narrows to a point.",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).
