@@ -3,14 +3,6 @@ extends Node2D
 
 const DEFAULT_FALL_SPEED: float = 0.18
 
-var color_textures = [
-	preload("res://resources/shaders/preset_colors/color_1.tres"),
-	preload("res://resources/shaders/preset_colors/color_2.tres"),
-	preload("res://resources/shaders/preset_colors/color_3.tres"),
-	preload("res://resources/shaders/preset_colors/color_4.tres"),
-	preload("res://resources/shaders/preset_colors/color_5.tres"),
-	preload("res://resources/shaders/preset_colors/color_6.tres"),
-]
 var fire_material = preload("res://resources/shaders/fire_material.tres")
 var burning_sound = preload("res://resources/sounds/sfx/burning.wav")
 var is_falling: bool = true
@@ -126,13 +118,13 @@ func _update_burning() -> void:
 
 func _set_target_zone() -> void:
 	target_zone = rng.randi_range(1, 6)
-	sprite.material = color_textures[target_zone - 1]
+	sprite.material = Global.zone_material(target_zone)
 
 
 func reset_burn() -> void:
 	if is_burning:
 		is_burning = false
-		sprite.material = color_textures[target_zone - 1]
+		sprite.material = Global.zone_material(target_zone)
 		burn_material = null
 		_stop_burn_audio()
 

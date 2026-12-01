@@ -1,14 +1,5 @@
 extends Control
 
-var color_textures = [
-	preload("res://resources/shaders/preset_colors/color_1.tres"),
-	preload("res://resources/shaders/preset_colors/color_2.tres"),
-	preload("res://resources/shaders/preset_colors/color_3.tres"),
-	preload("res://resources/shaders/preset_colors/color_4.tres"),
-	preload("res://resources/shaders/preset_colors/color_5.tres"),
-	preload("res://resources/shaders/preset_colors/color_6.tres"),
-]
-
 var _score_scale_material: ShaderMaterial = preload(
 	"res://resources/shaders/ui_scale_material.tres"
 )
@@ -110,7 +101,7 @@ func _on_update_next_duck(target: int) -> void:
 		next_duck.visible = false
 		return
 	next_duck.visible = true
-	next_duck.material = color_textures[target - 1]
+	next_duck.material = Global.zone_material(target)
 
 
 func _on_capacity_changed(count: int) -> void:

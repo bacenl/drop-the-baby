@@ -38,6 +38,16 @@ enum GameState { MAIN_MENU, PLAYING, PAUSED, GAME_OVER }
 const CENTER: Vector2 = Vector2(0, 0)
 const MAX_REPUTATION: int = 3
 
+# Tint material per zone (continent); index = zone - 1. Zones are 1..6, 0 = sea.
+const ZONE_MATERIALS: Array[ShaderMaterial] = [
+	preload("res://resources/shaders/preset_colors/color_1.tres"),
+	preload("res://resources/shaders/preset_colors/color_2.tres"),
+	preload("res://resources/shaders/preset_colors/color_3.tres"),
+	preload("res://resources/shaders/preset_colors/color_4.tres"),
+	preload("res://resources/shaders/preset_colors/color_5.tres"),
+	preload("res://resources/shaders/preset_colors/color_6.tres"),
+]
+
 var current_state: GameState = GameState.MAIN_MENU
 
 # Control variables (read-only, updated by state functions)
@@ -168,6 +178,14 @@ func _on_baby_lost() -> void:
 	reputation_changed.emit(reputation)
 	if reputation <= 0:
 		end_game(score)
+
+
+func zone_material(zone: int) -> ShaderMaterial:
+	return ZONE_MATERIALS[zone - 1]
+
+
+func zone_color(zone: int) -> Color:
+	return zone_material(zone).get_shader_parameter("tint_color")
 
 
 func is_playing() -> bool:
