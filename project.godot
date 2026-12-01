@@ -27,7 +27,11 @@ Audio="*res://scenes/audio.tscn"
 
 [display]
 
-window/stretch/mode="viewport"
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="canvas_items"
 
 [gui]
 
