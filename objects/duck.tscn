@@ -2,12 +2,19 @@
 
 [ext_resource type="Script" uid="uid://n0un4xs0epse" path="res://objects/duck.gd" id="1_flsqi"]
 [ext_resource type="SpriteFrames" uid="uid://cpgoli2c4qhsu" path="res://resources/art/duck_body_frames.tres" id="3_3egj8"]
-[ext_resource type="Material" uid="uid://b413paahptg7i" path="res://resources/shaders/outline_material.tres" id="3_ka7s4"]
 [ext_resource type="SpriteFrames" uid="uid://bxgcm4n4mlkqw" path="res://resources/art/duck_wings_sprite_frames.tres" id="4_ka7s4"]
 [ext_resource type="Texture2D" uid="uid://bm72teo0hnmqr" path="res://resources/art/jail.png" id="5_i0eqt"]
 [ext_resource type="Texture2D" uid="uid://bic3pomm3cukv" path="res://resources/art/jail_left_wing.png" id="6_sc36k"]
 [ext_resource type="Texture2D" uid="uid://by1jjc5huxuu8" path="res://resources/art/jail_right_wing.png" id="7_5k7x0"]
 [ext_resource type="Material" uid="uid://cb1g6eudnmxra" path="res://resources/shaders/baby_trail_galactic_material.tres" id="8_trail"]
+
+[ext_resource type="Shader" uid="uid://cp5s2msnu127y" path="res://resources/shaders/outline_shader.gdshader" id="9_outline"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_duck_outline"]
+shader = ExtResource("9_outline")
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/outline_width = 4.0
+shader_parameter/samples = 16
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_ka7s4"]
 viewport_path = NodePath("DuckTexture/SubViewport")
@@ -153,18 +160,19 @@ _data = {
 script = ExtResource("1_flsqi")
 
 [node name="DuckTexture" type="Sprite2D" parent="."]
-material = ExtResource("3_ka7s4")
+material = SubResource("ShaderMaterial_duck_outline")
 position = Vector2(0, -12)
+scale = Vector2(0.5, 0.5)
 texture = SubResource("ViewportTexture_ka7s4")
 
 [node name="SubViewport" type="SubViewport" parent="DuckTexture"]
 transparent_bg = true
-size = Vector2i(2048, 2048)
+size = Vector2i(1024, 1024)
 
 [node name="DuckContainer" type="Node2D" parent="DuckTexture/SubViewport"]
-position = Vector2(1024, 1024)
+position = Vector2(512, 512)
 rotation = 0.08726646
-scale = Vector2(0.1, 0.1)
+scale = Vector2(0.2, 0.2)
 
 [node name="AnimatedBody" type="AnimatedSprite2D" parent="DuckTexture/SubViewport/DuckContainer"]
 sprite_frames = ExtResource("3_3egj8")
