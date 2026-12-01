@@ -70,6 +70,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"buffered",
 		"description": "Buffered draws the nebula small and upscales it (much faster).",
 	},
+	{
+		"id": &"audio",
+		"label": "Audio",
+		"variants": [&"classic", &"polished"],
+		"default": &"polished",
+		"description": "Polished adds stings, pause and game-over music and feedback sounds.",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).

@@ -22,7 +22,6 @@ const FLAME_TEXTURE_SIZE: Vector2i = Vector2i(16, 32)
 static var _flame_texture: Texture2D
 
 var fire_material = preload("res://resources/shaders/fire_material.tres")
-var burning_sound = preload("res://resources/sounds/sfx/burning.wav")
 var is_falling: bool = true
 var fall_direction: Vector2
 var fall_speed: float
@@ -98,7 +97,7 @@ func _update_burning() -> void:
 		Global.baby_ignited.emit()
 		# Start burning audio at 20% volume
 		burn_audio_player = AudioStreamPlayer2D.new()
-		burn_audio_player.stream = burning_sound
+		burn_audio_player.stream = Audio.burn_loop_stream()
 		burn_audio_player.bus = "SFX"
 		burn_audio_player.volume_db = linear_to_db(0.5)
 		add_child(burn_audio_player)
