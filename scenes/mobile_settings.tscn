@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/mobile_settings.gd" id="1_settings"]
+[ext_resource type="FontFile" path="res://resources/others/boogaloo_font.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0.08, 0.13, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.27, 0.37, 0.55, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button"]
+bg_color = Color(0.18, 0.27, 0.43, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button_active"]
+bg_color = Color(0.29, 0.41, 0.60, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Theme" id="Theme_settings"]
+default_font = ExtResource("2_font")
+default_font_size = 24
+Button/styles/normal = SubResource("StyleBox_button")
+Button/styles/hover = SubResource("StyleBox_button_active")
+Button/styles/pressed = SubResource("StyleBox_button_active")
+
+[node name="Settings" type="CanvasLayer"]
+process_mode = 3
+layer = 2
+script = ExtResource("1_settings")
+
+[node name="Open" type="Button" parent="."]
+offset_left = 368.0
+offset_top = 25.0
+offset_right = 414.0
+offset_bottom = 71.0
+focus_mode = 0
+theme = SubResource("Theme_settings")
+tooltip_text = "Settings"
+
+[node name="Gear" type="Label" parent="Open"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = "⚙"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Home" type="Button" parent="."]
+visible = false
+offset_left = 18.0
+offset_top = 25.0
+offset_right = 64.0
+offset_bottom = 71.0
+focus_mode = 0
+theme = SubResource("Theme_settings")
+tooltip_text = "Home"
+
+[node name="HouseIcon" type="Polygon2D" parent="Home"]
+position = Vector2(23, 23)
+color = Color(0.90, 0.87, 0.94, 1)
+polygon = PackedVector2Array(-13, -1, 0, -13, 13, -1, 10, 2, 9, 1, 9, 12, 3, 12, 3, 4, -3, 4, -3, 12, -9, 12, -9, 1, -10, 2)
+antialiased = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.04, 0.10, 0.74)
+theme = SubResource("Theme_settings")
+
+[node name="Card" type="Panel" parent="Overlay"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -168.0
+offset_top = -200.0
+offset_right = 168.0
+offset_bottom = 200.0
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/Card"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Overlay/Card/Rows"]
+theme_override_font_sizes/font_size = 40
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="StackRow" type="HBoxContainer" parent="Overlay/Card/Rows"]
+
+[node name="Label" type="Label" parent="Overlay/Card/Rows/StackRow"]
+size_flags_horizontal = 3
+text = "Stack orientation"
+
+[node name="StackOrientation" type="Button" parent="Overlay/Card/Rows/StackRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 44)
+focus_mode = 0
+text = "Top"
+
+[node name="MusicRow" type="HBoxContainer" parent="Overlay/Card/Rows"]
+
+[node name="Label" type="Label" parent="Overlay/Card/Rows/MusicRow"]
+size_flags_horizontal = 3
+text = "Music"
+
+[node name="Music" type="Button" parent="Overlay/Card/Rows/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 44)
+focus_mode = 0
+text = "On"
+
+[node name="SoundRow" type="HBoxContainer" parent="Overlay/Card/Rows"]
+
+[node name="Label" type="Label" parent="Overlay/Card/Rows/SoundRow"]
+size_flags_horizontal = 3
+text = "Sound effects"
+
+[node name="Sound" type="Button" parent="Overlay/Card/Rows/SoundRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 44)
+focus_mode = 0
+text = "On"
+
+[node name="Done" type="Button" parent="Overlay/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+focus_mode = 0
+text = "Done"
+
+[node name="MainMenu" type="Button" parent="Overlay/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+focus_mode = 0
+text = "Main menu"

@@ -28,7 +28,7 @@ func _ready() -> void:
 	if not bgm_player:
 		bgm_player = AudioStreamPlayer2D.new()
 		bgm_player.name = "BGMPlayer"
-		bgm_player.bus = "Master"
+		bgm_player.bus = "Music"
 		add_child(bgm_player)
 		play_bgm(main_menu_audio)
 
@@ -41,6 +41,7 @@ func _ready() -> void:
 
 	Global.game_started.connect(_on_game_started)
 	Global.game_ended.connect(_on_game_ended)
+	Global.return_to_main_menu.connect(_on_return_to_main_menu)
 	Global.baby_success.connect(_on_baby_success)
 	Global.baby_collected.connect(_on_baby_collected)
 	Global.baby_dropped.connect(_on_baby_dropped)
@@ -66,6 +67,13 @@ func _on_game_ended(_final_score: int) -> void:
 	is_fading_sfx = true
 	play_sfx(game_end)
 	play_bgm(main_menu_audio)
+
+func _on_return_to_main_menu() -> void:
+	is_fading_sfx = false
+	for player in sfx_players:
+		player.stop()
+	if bgm_player.stream != main_menu_audio:
+		play_bgm(main_menu_audio)
 
 func _on_baby_spawn () -> void:
 	pass

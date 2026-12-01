@@ -6,9 +6,9 @@
 [ext_resource type="Texture2D" path="res://resources/art/duck_body.PNG" id="4_duck"]
 [ext_resource type="SpriteFrames" path="res://resources/art/duck_wings_sprite_frames.tres" id="5_wings"]
 [ext_resource type="FontFile" path="res://resources/others/boogaloo_font.ttf" id="6_font"]
-[ext_resource type="Texture2D" path="res://resources/art/duck_baby.png" id="7_baby"]
-
 [ext_resource type="Shader" path="res://resources/shaders/outline_shader.gdshader" id="8_outline"]
+[ext_resource type="PackedScene" path="res://scenes/mobile_settings.tscn" id="9_settings"]
+[ext_resource type="Script" path="res://scenes/flight_gauge.gd" id="10_gauge"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_duck"]
 shader = ExtResource("8_outline")
@@ -24,6 +24,33 @@ colors = PackedColorArray(0.025, 0.048, 0.12, 1, 0.075, 0.114, 0.23, 1, 0.114, 0
 gradient = SubResource("Gradient_sky")
 fill_to = Vector2(0.18, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_prompt"]
+bg_color = Color(0.14, 0.23, 0.38, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.30, 0.42, 0.60, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_delivery"]
+bg_color = Color(0.10, 0.16, 0.28, 0.92)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_swatch"]
+resource_local_to_scene = true
+bg_color = Color(0.84, 0, 0.252, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [node name="MobileGame" type="Node2D"]
 script = ExtResource("1_game")
 
@@ -38,7 +65,7 @@ texture = SubResource("GradientTexture_sky")
 expand_mode = 1
 
 [node name="Planet" type="Node2D" parent="."]
-position = Vector2(216, 562)
+position = Vector2(216, 485)
 
 [node name="Artwork" type="Node2D" parent="Planet"]
 position = Vector2(-3.0685, -4.522)
@@ -71,133 +98,184 @@ animation = &"fly"
 autoplay = "fly"
 
 [node name="Stack" type="Node2D" parent="Duck"]
+position = Vector2(-9, -10)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="ScoreCaption" type="Label" parent="HUD"]
-offset_left = 24.0
-offset_top = 28.0
+[node name="Flight" type="Control" parent="HUD"]
+visible = false
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.9, 1)
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 18
+
+[node name="ScoreCaption" type="Label" parent="HUD/Flight"]
+offset_left = 20.0
+offset_top = 23.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.83, 1)
+theme_override_font_sizes/font_size = 14
 text = "DELIVERED"
 
-[node name="Score" type="Label" parent="HUD"]
-offset_left = 24.0
-offset_top = 46.0
+[node name="Score" type="Label" parent="HUD/Flight"]
+offset_left = 20.0
+offset_top = 33.0
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 35
 text = "0"
 
-[node name="Losses" type="Label" parent="HUD"]
-offset_left = 115.0
-offset_top = 33.0
-offset_right = 236.0
+[node name="Hearts" type="HBoxContainer" parent="HUD/Flight"]
+offset_left = 20.0
+offset_top = 71.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.70, 0.65, 1)
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 20
+theme_override_constants/separation = 4
+
+[node name="Delivery" type="Panel" parent="HUD/Flight"]
+visible = false
+offset_left = 153.0
+offset_top = 25.0
+offset_right = 354.0
+offset_bottom = 71.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_delivery")
+
+[node name="Caption" type="Label" parent="HUD/Flight/Delivery"]
+offset_left = 12.0
+offset_top = 3.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.83, 1)
+theme_override_font_sizes/font_size = 12
+text = "NEXT DROP"
+
+[node name="Swatch" type="Panel" parent="HUD/Flight/Delivery"]
+offset_left = 12.0
+offset_top = 24.0
+offset_right = 22.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_swatch")
+
+[node name="Target" type="Label" parent="HUD/Flight/Delivery"]
+offset_left = 29.0
+offset_top = 16.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="Aboard" type="Label" parent="HUD/Flight/Delivery"]
+offset_left = 106.0
+offset_top = 20.0
+offset_right = 189.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.69, 0.77, 0.89, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 2
+
+[node name="Gauge" type="Control" parent="HUD/Flight"]
+offset_left = 12.0
+offset_top = 266.0
+offset_right = 58.0
+offset_bottom = 421.0
+mouse_filter = 2
+script = ExtResource("10_gauge")
+
+[node name="Caption" type="Label" parent="HUD/Flight/Gauge"]
+offset_right = 46.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "SPEED"
 horizontal_alignment = 1
 
-[node name="TargetCaption" type="Label" parent="HUD"]
-offset_left = 218.0
-offset_top = 28.0
-offset_right = 408.0
+[node name="Speed" type="Label" parent="HUD/Flight/Gauge"]
+offset_top = 14.0
+offset_right = 46.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.9, 1)
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 18
-text = "NEXT DELIVERY"
-horizontal_alignment = 2
-
-[node name="Target" type="Label" parent="HUD"]
-offset_left = 215.0
-offset_top = 51.0
-offset_right = 378.0
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 2
-
-[node name="TargetBaby" type="Sprite2D" parent="HUD"]
-position = Vector2(395, 66)
-scale = Vector2(0.029, 0.029)
-texture = ExtResource("7_baby")
-
-[node name="Meter" type="ColorRect" parent="HUD"]
-offset_left = 284.0
-offset_top = 84.0
-offset_right = 408.0
-offset_bottom = 88.0
-mouse_filter = 2
-color = Color(0.25, 0.33, 0.48, 1)
-
-[node name="Fill" type="ColorRect" parent="HUD/Meter"]
-offset_bottom = 4.0
-mouse_filter = 2
+theme_override_font_sizes/font_size = 21
+text = "1.0×"
+horizontal_alignment = 1
 
 [node name="Intro" type="Control" parent="HUD"]
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="HUD/Intro"]
-offset_top = 143.0
+offset_top = 90.0
 offset_right = 432.0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 55
+theme_override_font_sizes/font_size = 60
 text = "Drop the Baby"
 horizontal_alignment = 1
 
 [node name="Instructions" type="Label" parent="HUD/Intro"]
-offset_top = 217.0
+offset_top = 167.0
 offset_right = 432.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.79, 0.85, 0.96, 1)
-theme_override_fonts/font = ExtResource("6_font")
+theme_override_colors/font_color = Color(0.76, 0.83, 0.94, 1)
 theme_override_font_sizes/font_size = 22
-text = "Skim the surface to pick up babies.\nFly over the top baby's color for ½ second.\nRescue babies within 10 seconds. Lose 3 and it's over."
+text = "Skim to pick up. Swipe down over the matching color."
 horizontal_alignment = 1
+
+[node name="SpeedHint" type="Label" parent="HUD/Intro"]
+offset_top = 199.0
+offset_right = 432.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.55, 1)
+theme_override_font_sizes/font_size = 21
+text = "Climb to fly faster"
+horizontal_alignment = 1
+
+[node name="Start" type="Panel" parent="HUD/Intro"]
+offset_left = 115.0
+offset_top = 680.0
+offset_right = 317.0
+offset_bottom = 730.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_prompt")
+
+[node name="Label" type="Label" parent="HUD/Intro/Start"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "Tap to start"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GameOver" type="Control" parent="HUD"]
 visible = false
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="HUD/GameOver"]
-offset_top = 145.0
+offset_top = 90.0
 offset_right = 432.0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 56
 text = "Game over"
 horizontal_alignment = 1
 
 [node name="FinalScore" type="Label" parent="HUD/GameOver"]
-offset_top = 211.0
+offset_top = 166.0
 offset_right = 432.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.70, 0.65, 1)
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.76, 0.83, 0.94, 1)
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
-[node name="RetryHint" type="Label" parent="HUD/GameOver"]
-offset_top = 258.0
-offset_right = 432.0
+[node name="Retry" type="Panel" parent="HUD/GameOver"]
+offset_left = 115.0
+offset_top = 680.0
+offset_right = 317.0
+offset_bottom = 730.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.83, 0.90, 1, 1)
-theme_override_fonts/font = ExtResource("6_font")
+theme_override_styles/panel = SubResource("StyleBox_prompt")
+
+[node name="Label" type="Label" parent="HUD/GameOver/Retry"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 theme_override_font_sizes/font_size = 22
-text = "Tap to try again"
+text = "Tap to retry"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="TapHint" type="Label" parent="HUD"]
-offset_top = 724.0
-offset_right = 432.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.83, 0.90, 1, 1)
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 21
-text = "Tap to flap"
-horizontal_alignment = 1
+[node name="Settings" parent="." instance=ExtResource("9_settings")]
+
+[connection signal="stack_orientation_changed" from="Settings" to="." method="_on_stack_orientation_changed"]
