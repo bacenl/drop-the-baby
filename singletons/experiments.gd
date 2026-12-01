@@ -35,6 +35,20 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"steady",
 		"description": "Whether the next-drop vignette gently pulses.",
 	},
+	{
+		"id": &"duck_vertical_motion",
+		"label": "Duck climb/dive",
+		"variants": [&"instant", &"eased"],
+		"default": &"eased",
+		"description": "Eased ramps climb/dive speed over ~0.2s so the path curves, not kinks.",
+	},
+	{
+		"id": &"duck_tilt",
+		"label": "Duck tilt",
+		"variants": [&"off", &"on"],
+		"default": &"on",
+		"description": "Tilt the duck's nose along its climb/dive direction.",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).
