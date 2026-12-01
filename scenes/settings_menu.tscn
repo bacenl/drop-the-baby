@@ -52,6 +52,29 @@ expand_margin_top = 2.0
 expand_margin_right = 2.0
 expand_margin_bottom = 2.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_scroll_track"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(1, 1, 1, 0.06)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_scroll_grabber"]
+bg_color = Color(1, 0.953, 0.839, 0.55)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_scroll_grabber_hot"]
+bg_color = Color(1, 0.953, 0.839, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="Theme" id="Theme_settings"]
 default_font_size = 24
 Button/styles/focus = SubResource("StyleBox_button_focus")
@@ -59,6 +82,11 @@ Button/styles/hover = SubResource("StyleBox_button_active")
 Button/styles/normal = SubResource("StyleBox_button")
 Button/styles/pressed = SubResource("StyleBox_button_active")
 TooltipLabel/font_sizes/font_size = 16
+VScrollBar/styles/grabber = SubResource("StyleBox_scroll_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBox_scroll_grabber_hot")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBox_scroll_grabber_hot")
+VScrollBar/styles/scroll = SubResource("StyleBox_scroll_track")
+VScrollBar/styles/scroll_focus = SubResource("StyleBox_scroll_track")
 
 [node name="SettingsMenu" type="CanvasLayer"]
 process_mode = 3
@@ -108,11 +136,11 @@ theme_override_styles/panel = SubResource("StyleBox_panel")
 [node name="Rows" type="VBoxContainer" parent="Overlay/Center/Card"]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Overlay/Center/Card/Rows"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "Settings"
 horizontal_alignment = 1
 
@@ -157,10 +185,17 @@ theme_override_colors/font_color = Color(0.58, 0.68, 0.83, 1)
 theme_override_font_sizes/font_size = 16
 text = "A/B TESTS"
 
-[node name="Experiments" type="VBoxContainer" parent="Overlay/Center/Card/Rows"]
+[node name="ExperimentsScroll" type="ScrollContainer" parent="Overlay/Center/Card/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Experiments" type="VBoxContainer" parent="Overlay/Center/Card/Rows/ExperimentsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="ResetExperiments" type="Button" parent="Overlay/Center/Card/Rows"]
 unique_name_in_owner = true

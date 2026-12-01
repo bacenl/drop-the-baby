@@ -9,6 +9,12 @@ extends CanvasLayer
 
 const SETTINGS_PATH := "user://settings.cfg"
 const AUDIO_SECTION := "audio"
+## A/B rows are denser than the audio rows and scroll past this height, so the
+## card always fits the 648px-tall canvas however many tests are registered.
+const EXPERIMENT_ROW_HEIGHT := 34
+const EXPERIMENT_ROW_SPACING := 8
+const EXPERIMENT_LIST_MAX_HEIGHT := 4 * EXPERIMENT_ROW_HEIGHT + 3 * EXPERIMENT_ROW_SPACING + 16
+const EXPERIMENT_FONT_SIZE := 20
 
 var _paused_run := false
 var _settings := ConfigFile.new()
@@ -19,6 +25,7 @@ var _experiment_buttons: Dictionary = {}  # id -> Button
 @onready var _music_button: Button = %Music
 @onready var _sound_button: Button = %Sound
 @onready var _experiment_rows: VBoxContainer = %Experiments
+@onready var _experiment_scroll: ScrollContainer = %ExperimentsScroll
 @onready var _experiments_header: Label = %ExperimentsHeader
 @onready var _reset_button: Button = %ResetExperiments
 @onready var _main_menu_button: Button = %MainMenu
@@ -94,6 +101,7 @@ func _build_experiment_rows() -> void:
 	var ids := Experiments.ids()
 	_experiments_header.visible = not ids.is_empty()
 	_reset_button.visible = not ids.is_empty()
+	_experiment_scroll.visible = not ids.is_empty()
 	for id in ids:
 		var definition := Experiments.definition(id)
 		var row := HBoxContainer.new()
@@ -102,8 +110,10 @@ func _build_experiment_rows() -> void:
 		label.tooltip_text = definition.get("description", "")
 		label.mouse_filter = Control.MOUSE_FILTER_PASS
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.add_theme_font_size_override("font_size", EXPERIMENT_FONT_SIZE)
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(150, 40)
+		button.custom_minimum_size = Vector2(150, EXPERIMENT_ROW_HEIGHT)
+		button.add_theme_font_size_override("font_size", EXPERIMENT_FONT_SIZE)
 		button.tooltip_text = "Click: next variant. Right-click: previous."
 		button.pressed.connect(Experiments.cycle.bind(id))
 		button.gui_input.connect(_on_experiment_button_input.bind(id))
@@ -112,6 +122,23 @@ func _build_experiment_rows() -> void:
 		_experiment_rows.add_child(row)
 		_experiment_buttons[id] = button
 		_on_experiment_changed(id, Experiments.get_variant(id))
+	var content_height := (
+		ids.size() * EXPERIMENT_ROW_HEIGHT + maxi(ids.size() - 1, 0) * EXPERIMENT_ROW_SPACING
+	)
+	_experiment_scroll.custom_minimum_size.y = mini(content_height, EXPERIMENT_LIST_MAX_HEIGHT)
+	_chain_focus()
+
+
+## Explicit up/down order through the scrolling list. Godot's geometric focus
+## search skips rows that are scrolled out of view.
+func _chain_focus() -> void:
+	var chain: Array[Control] = [_sound_button]
+	for id in Experiments.ids():
+		chain.append(_experiment_buttons[id])
+	chain.append(_reset_button)
+	for i in range(1, chain.size()):
+		chain[i - 1].focus_neighbor_bottom = chain[i - 1].get_path_to(chain[i])
+		chain[i].focus_neighbor_top = chain[i].get_path_to(chain[i - 1])
 
 
 func _on_experiment_button_input(event: InputEvent, id: StringName) -> void:
