@@ -18,9 +18,9 @@ const BURN_OUT_SECONDS: float = 0.7
 ## Sprite tint at full burn progress; keeps the zone colour readable.
 const SCORCH_TINT: Color = Color(1.0, 0.72, 0.55)
 const FLAME_TEXTURE_SIZE: Vector2i = Vector2i(16, 32)
-## A dropped baby shrinks to this fraction of its size by the time it lands, so
-## the drop reads as falling away toward the planet.
-const DROP_END_SCALE: float = 0.6
+## A dropped baby keeps its size while it falls, then shrinks away into the
+## planet over this long once it has landed.
+const LANDED_SHRINK_SECONDS: float = 0.5
 
 static var _flame_texture: Texture2D
 
@@ -40,8 +40,6 @@ var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
 var _flame: Sprite2D
 var _touching_duck: bool = false
-var _drop_start_radius: float = 0.0
-var _drop_start_scale: Vector2
 var _flame_heat: float = 0.0
 
 @onready var sprite: Sprite2D = $"Sprite2D"
@@ -78,8 +76,6 @@ func _physics_process(delta: float) -> void:
 		_update_burning()
 		if _touching_duck and not is_collected:
 			_try_board()
-		if is_collected:
-			_shrink_toward_earth()
 	_sample_line_texture()
 	# Also shown while a dropped baby falls to its zone.
 	line.visible = is_falling and not is_resolved
@@ -218,6 +214,7 @@ func _success() -> void:
 	line.hide()
 	if is_collected:
 		_reparent_to_earth.call_deferred()
+		_shrink_into_earth()
 		_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.GOOD)
 	else:
 		queue_free.call_deferred()
@@ -232,6 +229,7 @@ func _lost() -> void:
 	line.hide()
 	if is_collected:
 		_reparent_to_earth.call_deferred()
+		_shrink_into_earth()
 		if current_zone == 0:
 			Global.baby_ocean.emit()  # bad coding practice here
 			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.SEA)
@@ -286,13 +284,9 @@ func _set_burn_transparency(value: float) -> void:
 		burn_material.set_shader_parameter("transparency", value)
 
 
-func _shrink_toward_earth() -> void:
-	var distance := position.length()
-	if _drop_start_radius <= 0.0:
-		_drop_start_radius = distance
-		_drop_start_scale = scale
-	var progress := clampf(inverse_lerp(_drop_start_radius, EARTH_RADIUS, distance), 0.0, 1.0)
-	scale = _drop_start_scale * lerpf(1.0, DROP_END_SCALE, progress)
+func _shrink_into_earth() -> void:
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2.ZERO, LANDED_SHRINK_SECONDS).set_ease(Tween.EASE_IN)
 
 
 func _on_area_exited(area: Area2D) -> void:
