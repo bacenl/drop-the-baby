@@ -21,6 +21,8 @@ const FLAME_BASE_OFFSET: float = 22.0
 const SCORCH_TINT: Color = Color(1.0, 0.72, 0.55)
 const FLAME_TEXTURE_SIZE: Vector2i = Vector2i(16, 32)
 
+static var _flame_texture: Texture2D
+
 var fire_material = preload("res://resources/shaders/fire_material.tres")
 var burning_sound = preload("res://resources/sounds/sfx/burning.wav")
 var is_falling: bool = true
@@ -147,9 +149,7 @@ func _ignite_classic() -> void:
 ## and add a procedural flame plume trailing away from the planet.
 func _ignite_flame() -> void:
 	_flame = Sprite2D.new()
-	# Blank quad: the shader draws everything and only needs the 0..1 UVs.
-	var image := Image.create(FLAME_TEXTURE_SIZE.x, FLAME_TEXTURE_SIZE.y, false, Image.FORMAT_RGBA8)
-	_flame.texture = ImageTexture.create_from_image(image)
+	_flame.texture = _flame_quad_texture()
 	_flame.scale = FLAME_SIZE / Vector2(FLAME_TEXTURE_SIZE)
 	# Local -y points away from the planet; the plume's base (bottom) wraps the baby.
 	_flame.position = Vector2(0.0, -FLAME_SIZE.y * 0.5 + FLAME_BASE_OFFSET)
@@ -158,6 +158,17 @@ func _ignite_flame() -> void:
 	_flame.material = flame_material
 	add_child(_flame)
 	move_child(_flame, 0)  # Behind the sprite.
+
+
+## Blank quad shared by every flame: the shader draws everything and only
+## needs the 0..1 UVs, so one texture serves all burning babies.
+static func _flame_quad_texture() -> Texture2D:
+	if _flame_texture == null:
+		var image := Image.create(
+			FLAME_TEXTURE_SIZE.x, FLAME_TEXTURE_SIZE.y, false, Image.FORMAT_RGBA8
+		)
+		_flame_texture = ImageTexture.create_from_image(image)
+	return _flame_texture
 
 
 func _set_target_zone() -> void:
