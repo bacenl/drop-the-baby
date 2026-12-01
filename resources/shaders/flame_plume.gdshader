@@ -11,6 +11,8 @@ uniform vec4 mid_color : source_color = vec4(1.0, 0.58, 0.1, 1.0);
 uniform vec4 edge_color : source_color = vec4(0.92, 0.18, 0.05, 1.0);
 uniform float speed = 2.2;
 uniform float seed = 0.0;
+// Height (0..1 of the quad) of the widest point; the baby sits here.
+uniform float bulb_height : hint_range(0.05, 0.5) = 0.24;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -39,24 +41,28 @@ float fbm(vec2 p) {
 }
 
 void fragment() {
-	float h = clamp(1.0 - UV.y, 0.0, 1.0); // 0 at the baby, 1 at the far tip
+	float h = clamp(1.0 - UV.y, 0.0, 1.0); // 0 at the planet-side edge, 1 at the far tip
 	float x = UV.x - 0.5;
-	// Scrolls toward the tip, so tongues of flame flow away from the baby.
+	// Noise scrolls toward the tip, so tongues of flame flow away from the baby.
 	float n = fbm(vec2(UV.x * 4.0 + seed, UV.y * 3.0 + TIME * speed));
 	float n2 = fbm(vec2(UV.x * 7.0 - seed, UV.y * 5.0 + TIME * speed * 1.6));
-	// Plume narrows toward the tip and wavers sideways.
-	float sway = (n - 0.5) * 0.25 * h;
-	float half_width = mix(0.42, 0.04, pow(h, 0.7));
-	float side = 1.0 - smoothstep(half_width * 0.5, half_width, abs(x + sway));
-	// Flame length grows as the baby burns.
-	float reach = mix(0.35, 1.0, intensity);
-	float tip = 1.0 - smoothstep(reach * 0.55, reach, h + (n2 - 0.5) * 0.35);
-	float shape = side * tip;
-	float heat = clamp(shape * (1.15 - h) + (n2 - 0.5) * 0.3, 0.0, 1.0);
+	// The tip licks in and out over time; the flame grows as the baby burns.
+	float lick = 0.85 + 0.3 * noise(vec2(seed, TIME * 3.0));
+	float reach = mix(0.45, 1.0, intensity) * lick;
+	// Teardrop: a rounded bulb around the baby (bulb_height) tapering to the tip.
+	float below = 1.0 - clamp(h / bulb_height, 0.0, 1.0);
+	float bulb = sqrt(1.0 - below * below); // circular underside, no flat bottom
+	float taper = pow(clamp(1.0 - (h - bulb_height) / max(reach - bulb_height, 0.01), 0.0, 1.0), 0.8);
+	// Kept well inside the quad so noise never pushes the edge into its border.
+	float half_width = 0.3 * mix(0.55, 1.0, intensity) * bulb * mix(1.0, taper, step(bulb_height, h));
+	float sway = (n - 0.5) * 0.3 * h;
+	// Normalised distance from the flame's axis, roughened by noise for a ragged edge.
+	float d = abs(x + sway) / max(half_width, 0.001) + (n2 - 0.5) * 0.5;
+	float shape = (1.0 - smoothstep(0.45, 1.0, d)) * smoothstep(0.0, 0.06, half_width);
+	float heat = clamp(shape * (1.1 - 0.7 * h / max(reach, 0.01)) + (n2 - 0.5) * 0.25, 0.0, 1.0);
 	vec3 color = mix(edge_color.rgb, mid_color.rgb, smoothstep(0.2, 0.55, heat));
-	color = mix(color, core_color.rgb, smoothstep(0.72, 0.98, heat));
-	// Soft base so the plume blends into the baby instead of ending in a hard line.
-	float base = smoothstep(0.0, 0.12, h);
-	float alpha = smoothstep(0.05, 0.35, shape) * base * smoothstep(0.0, 0.1, intensity) * opacity;
+	color = mix(color, core_color.rgb, smoothstep(0.75, 1.0, heat));
+	float border = smoothstep(0.5, 0.42, abs(x)) * smoothstep(0.0, 0.04, h);
+	float alpha = smoothstep(0.0, 0.45, shape) * border * smoothstep(0.0, 0.1, intensity) * opacity;
 	COLOR = vec4(color, alpha);
 }

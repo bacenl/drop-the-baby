@@ -11,3 +11,4 @@ shader_parameter/mid_color = Color(1, 0.58, 0.1, 1)
 shader_parameter/edge_color = Color(0.92, 0.18, 0.05, 1)
 shader_parameter/speed = 2.2
 shader_parameter/seed = 0.0
+shader_parameter/bulb_height = 0.24

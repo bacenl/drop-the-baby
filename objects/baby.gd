@@ -11,8 +11,10 @@ const FLAME_MATERIAL: ShaderMaterial = preload("res://resources/shaders/flame_pl
 const EARTH_RADIUS: float = 63.0
 ## "flame" burn: plume size in the baby's local space, and how far below the baby's
 ## centre its base sits (so the fire wraps the baby instead of floating behind it).
-const FLAME_SIZE: Vector2 = Vector2(90.0, 120.0)
-const FLAME_BASE_OFFSET: float = 22.0
+const FLAME_SIZE: Vector2 = Vector2(140.0, 150.0)
+const FLAME_BASE_OFFSET: float = 36.0
+## How long the flame takes to die down (and the baby to fade) after hitting the ground.
+const BURN_OUT_SECONDS: float = 0.7
 ## Sprite tint at full burn progress; keeps the zone colour readable.
 const SCORCH_TINT: Color = Color(1.0, 0.72, 0.55)
 const FLAME_TEXTURE_SIZE: Vector2i = Vector2i(16, 32)
@@ -33,6 +35,7 @@ var burn_material: ShaderMaterial
 var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
 var _flame: Sprite2D
+var _flame_heat: float = 0.0
 
 @onready var sprite: Sprite2D = $"Sprite2D"
 @onready var line: Line2D = $"Line2D"
@@ -109,7 +112,7 @@ func _update_burning() -> void:
 			var heat := clampf(
 				inverse_lerp(duck.MAX_RADIUS, EARTH_RADIUS, distance_from_center), 0.0, 1.0
 			)
-			(_flame.material as ShaderMaterial).set_shader_parameter("intensity", heat)
+			_set_flame_heat(heat)
 			sprite.self_modulate = Color.WHITE.lerp(SCORCH_TINT, heat)
 		# Volume: 50% at MAX_RADIUS (burn_progress=1.0) to 100% at origin (burn_progress=0.0)
 		# linear_to_db converts linear volume (0.0-1.0) to decibels
@@ -251,8 +254,18 @@ func _fade_out() -> void:
 	if burn_material:
 		tween.tween_method(_set_burn_transparency, 1.0, 0.0, 0.5)
 	else:
-		tween.tween_property(self, "modulate:a", 0.0, 0.5)
+		# The flame shrinks back toward the baby while both fade, like a fire burning out.
+		tween.set_parallel()
+		tween.tween_property(self, "modulate:a", 0.0, BURN_OUT_SECONDS).set_ease(Tween.EASE_IN)
+		if _flame:
+			tween.tween_method(_set_flame_heat, _flame_heat, 0.0, BURN_OUT_SECONDS)
+		tween.set_parallel(false)
 	tween.tween_callback(queue_free)
+
+
+func _set_flame_heat(heat: float) -> void:
+	_flame_heat = heat
+	(_flame.material as ShaderMaterial).set_shader_parameter("intensity", heat)
 
 
 func _set_burn_transparency(value: float) -> void:
