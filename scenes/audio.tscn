@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" uid="uid://0xy358231swx" path="res://scenes/audio.gd" id="1_bwtr5"]
 
-[node name="Audio" type="Node2D"]
+[node name="Audio" type="Node"]
 script = ExtResource("1_bwtr5")
