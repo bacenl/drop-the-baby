@@ -27,7 +27,7 @@ func _ready() -> void:
 	if not bgm_player:
 		bgm_player = AudioStreamPlayer2D.new()
 		bgm_player.name = "BGMPlayer"
-		bgm_player.bus = "Master"
+		bgm_player.bus = "Music"
 		add_child(bgm_player)
 		play_bgm(main_menu_audio)
 
