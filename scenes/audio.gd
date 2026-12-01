@@ -1,7 +1,5 @@
 extends Node2D
 
-
-
 @onready var bgm_player: AudioStreamPlayer2D
 @onready var sfx_players: Array[AudioStreamPlayer2D] = []
 
@@ -23,6 +21,7 @@ var success = load("res://resources/sounds/sfx/success.mp3")
 var lost = load("res://resources/sounds/sfx/lost.wav")
 var five_points = load("res://resources/sounds/sfx/five_points.mp3")
 var game_end = load("res://resources/sounds/sfx/game_end.mp3")
+
 
 func _ready() -> void:
 	if not bgm_player:
@@ -54,6 +53,7 @@ func _process(delta: float) -> void:
 	if is_fading_sfx:
 		_handle_sfx_fade(delta)
 
+
 func _on_game_started() -> void:
 	is_fading_sfx = false
 	# Reset volume for all SFX players
@@ -61,36 +61,46 @@ func _on_game_started() -> void:
 		player.volume_db = 0.0
 	play_bgm(in_game_audio)
 
+
 func _on_game_ended(_final_score: int) -> void:
 	# Start fading out all SFX
 	is_fading_sfx = true
 	play_sfx(game_end)
 	play_bgm(main_menu_audio)
 
-func _on_baby_spawn () -> void:
+
+func _on_baby_spawn() -> void:
 	pass
+
 
 func _on_baby_success() -> void:
 	play_sfx(success)
 
+
 func _on_baby_collected() -> void:
 	play_sfx(collect)
+
 
 func _on_baby_ocean() -> void:
 	play_sfx(ocean)
 
+
 func _on_baby_dropped() -> void:
 	play_sfx(drop)
+
 
 func _on_baby_land_lost() -> void:
 	play_sfx(lost)
 
+
 func _on_five_points() -> void:
 	play_sfx(five_points)
+
 
 func play_bgm(resource: AudioStream) -> void:
 	bgm_player.stream = resource
 	bgm_player.play()
+
 
 func play_sfx(resource: AudioStream) -> void:
 	for player in sfx_players:
@@ -101,6 +111,7 @@ func play_sfx(resource: AudioStream) -> void:
 
 	sfx_players[0].stream = resource
 	sfx_players[0].play()
+
 
 func _handle_sfx_fade(delta: float) -> void:
 	var all_stopped = true

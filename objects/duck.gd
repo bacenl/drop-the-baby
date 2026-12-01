@@ -14,7 +14,7 @@ var theta_rad: float = 0
 var local_x_offset_array = [-5, -5, -10, -15, -25]
 var y_offset = -20
 var local_y_offset_array = [y_offset, y_offset * 2, y_offset * 3, y_offset * 4, y_offset * 5]
-var baby_array: Array[Baby]= []
+var baby_array: Array[Baby] = []
 
 @onready var jail: Node2D = $Jail
 @onready var jail_animation: AnimationPlayer = $Jail/AnimationPlayer
@@ -24,6 +24,7 @@ var TRAIL_POINT_COUNT: int = 30
 var TRAIL_POINT_LIFETIME: float = 0.5
 var trail_points: Array[Dictionary] = []  # {position: Vector2, age: float}
 var trail_fading: bool = false
+
 
 func _ready() -> void:
 	add_to_group("duck_player")
@@ -49,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	# speed interpolation: faster when closer (min radius), slower when farther (max radius)
 	var t = (curr_radius - MIN_RADIUS) / (MAX_RADIUS - MIN_RADIUS)
 	curr_speed = lerp(10.0, 8.0, t)
-	theta_rad += curr_speed / curr_radius * 60 * delta # omega = v/r, theta = theta_0 + d_omega * t
+	theta_rad += curr_speed / curr_radius * 60 * delta  # omega = v/r, theta = theta_0 + d_omega * t
 	position.x = curr_radius * sin(theta_rad)
 	position.y = -curr_radius * cos(theta_rad)
 
@@ -106,7 +107,7 @@ func _update_baby_positions() -> void:
 	# Filter out any freed babies first
 	baby_array = baby_array.filter(func(baby): return is_instance_valid(baby))
 	for i in range(baby_array.size()):
-		baby_array[i].position = Vector2(local_x_offset_array[i],local_y_offset_array[i])
+		baby_array[i].position = Vector2(local_x_offset_array[i], local_y_offset_array[i])
 
 
 func _handle_input(delta: float) -> void:

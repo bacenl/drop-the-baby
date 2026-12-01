@@ -35,7 +35,6 @@ signal capacity_changed(count: int)
 enum GameState { MAIN_MENU, PLAYING, PAUSED, GAME_OVER }
 var current_state: GameState = GameState.MAIN_MENU
 
-
 # Control variables (read-only, updated by state functions)
 var game_is_started: bool = false
 var game_is_paused: bool = false

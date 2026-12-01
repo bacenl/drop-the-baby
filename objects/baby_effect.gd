@@ -11,12 +11,8 @@ static var baby_effect_scene = preload("res://objects/baby_effect.tscn")
 var linked_baby: Baby
 var outcome: BabyOutcomes
 
-enum BabyOutcomes {
-	Sea,
-	Burn,
-	Good,
-	Bad
-}
+enum BabyOutcomes { Sea, Burn, Good, Bad }
+
 
 static func spawn_baby_effect(baby_outcome: BabyOutcomes, baby: Baby = null):
 	var instance = baby_effect_scene.instantiate()

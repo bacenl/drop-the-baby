@@ -23,9 +23,11 @@ extends SubViewportContainer
 @onready var _subviewport: SubViewport = $SubViewport
 @onready var _content: Node2D = $SubViewport/Content
 
+
 func _ready() -> void:
 	_update_size()
 	_update_shader_params()
+
 
 func _update_size() -> void:
 	if _subviewport:
@@ -37,11 +39,13 @@ func _update_size() -> void:
 		if _content:
 			_content.position = Vector2(viewport_size) / 2.0
 
+
 func _update_shader_params() -> void:
 	if material and material is ShaderMaterial:
 		var mat := material as ShaderMaterial
 		mat.set_shader_parameter("color", outline_color)
 		mat.set_shader_parameter("thickness", outline_thickness)
+
 
 ## Returns the content node - add your AnimatedSprite2D children here
 func get_content() -> Node2D:

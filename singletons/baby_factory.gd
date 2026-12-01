@@ -3,10 +3,10 @@ extends Node2D
 var baby_resource = preload("res://objects/baby.tscn")
 
 # Difficulty settings
-const FIRST_SPAWN_DELAY: float = 0.5    # Time before first baby spawns
+const FIRST_SPAWN_DELAY: float = 0.5  # Time before first baby spawns
 const BASE_SPAWN_INTERVAL: float = 2.5  # Starting spawn interval (seconds)
-const MIN_SPAWN_INTERVAL: float = 1.2   # Fastest spawn rate (remains playable)
-const DIFFICULTY_SCALE_SCORE: int = 5   # Score at which difficulty is ~halfway to max
+const MIN_SPAWN_INTERVAL: float = 1.2  # Fastest spawn rate (remains playable)
+const DIFFICULTY_SCALE_SCORE: int = 5  # Score at which difficulty is ~halfway to max
 
 # Spawn radius - calculated to be outside screen
 var spawn_radius: float = 500  # Will be recalculated in _ready
@@ -59,7 +59,10 @@ func _calculate_difficulty(score: int) -> float:
 	# At score 5: interval = ~1.85s (halfway point)
 	# At score 15: interval = ~1.5s
 	# Approaches MIN_SPAWN_INTERVAL (1.2s) asymptotically
-	var interval = MIN_SPAWN_INTERVAL + (BASE_SPAWN_INTERVAL - MIN_SPAWN_INTERVAL) / (1.0 + float(score) / DIFFICULTY_SCALE_SCORE)
+	var interval = (
+		MIN_SPAWN_INTERVAL
+		+ (BASE_SPAWN_INTERVAL - MIN_SPAWN_INTERVAL) / (1.0 + float(score) / DIFFICULTY_SCALE_SCORE)
+	)
 	return interval
 
 

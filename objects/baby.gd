@@ -15,20 +15,16 @@ var color_textures = [
 var fire_material = preload("res://resources/shaders/fire_material.tres")
 var burning_sound = preload("res://resources/sounds/sfx/burning.wav")
 
-@onready
-var sprite: Sprite2D = $'Sprite2D'
-@onready
-var line: Line2D = $'Line2D'
-@onready
-var area2d: Area2D = $'Area2D'
-@onready
-var duck: Duck = $'../../Duck'
+@onready var sprite: Sprite2D = $"Sprite2D"
+@onready var line: Line2D = $"Line2D"
+@onready var area2d: Area2D = $"Area2D"
+@onready var duck: Duck = $"../../Duck"
 
 var is_falling: bool = true
 var fall_direction: Vector2
 var fall_speed: float
-var is_collected: bool = false # To determine whether dropped into a correct zone should score
-var current_zone: int = 0 # Secondary check if duck is dropped in correct zone
+var is_collected: bool = false  # To determine whether dropped into a correct zone should score
+var current_zone: int = 0  # Secondary check if duck is dropped in correct zone
 var target_zone: int = 1
 var rng = RandomNumberGenerator.new()
 
@@ -36,6 +32,7 @@ var is_burning: bool = false
 var burn_material: ShaderMaterial
 var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
+
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -90,15 +87,33 @@ func _update_burning() -> void:
 		var original_material = sprite.material
 		burn_material = fire_material.duplicate()
 		# Copy tint parameters from original material
-		burn_material.set_shader_parameter("original_color_weight", original_material.get_shader_parameter("original_color_weight"))
-		burn_material.set_shader_parameter("tint_color", original_material.get_shader_parameter("tint_color"))
-		burn_material.set_shader_parameter("tolerance", original_material.get_shader_parameter("tolerance"))
-		burn_material.set_shader_parameter("blacklist_color_1", original_material.get_shader_parameter("blacklist_color_1"))
-		burn_material.set_shader_parameter("blacklist_color_2", original_material.get_shader_parameter("blacklist_color_2"))
-		burn_material.set_shader_parameter("blacklist_color_3", original_material.get_shader_parameter("blacklist_color_3"))
-		burn_material.set_shader_parameter("blacklist_color_4", original_material.get_shader_parameter("blacklist_color_4"))
-		burn_material.set_shader_parameter("blacklist_color_5", original_material.get_shader_parameter("blacklist_color_5"))
-		burn_material.set_shader_parameter("blacklist_color_6", original_material.get_shader_parameter("blacklist_color_6"))
+		burn_material.set_shader_parameter(
+			"original_color_weight", original_material.get_shader_parameter("original_color_weight")
+		)
+		burn_material.set_shader_parameter(
+			"tint_color", original_material.get_shader_parameter("tint_color")
+		)
+		burn_material.set_shader_parameter(
+			"tolerance", original_material.get_shader_parameter("tolerance")
+		)
+		burn_material.set_shader_parameter(
+			"blacklist_color_1", original_material.get_shader_parameter("blacklist_color_1")
+		)
+		burn_material.set_shader_parameter(
+			"blacklist_color_2", original_material.get_shader_parameter("blacklist_color_2")
+		)
+		burn_material.set_shader_parameter(
+			"blacklist_color_3", original_material.get_shader_parameter("blacklist_color_3")
+		)
+		burn_material.set_shader_parameter(
+			"blacklist_color_4", original_material.get_shader_parameter("blacklist_color_4")
+		)
+		burn_material.set_shader_parameter(
+			"blacklist_color_5", original_material.get_shader_parameter("blacklist_color_5")
+		)
+		burn_material.set_shader_parameter(
+			"blacklist_color_6", original_material.get_shader_parameter("blacklist_color_6")
+		)
 		sprite.material = burn_material
 
 	if is_burning:
@@ -110,7 +125,7 @@ func _update_burning() -> void:
 		# linear_to_db converts linear volume (0.0-1.0) to decibels
 		var volume_linear = lerp(1.0, 0.5, burn_progress)
 		burn_audio_player.volume_db = linear_to_db(volume_linear)
-	
+
 
 func _set_target_zone() -> void:
 	target_zone = rng.randi_range(1, 6)
@@ -142,7 +157,7 @@ func _success() -> void:
 	is_resolved = true
 	Global.baby_success.emit()
 	is_falling = false
-	line.hide()	
+	line.hide()
 	if is_collected:
 		_reparent_to_earth.call_deferred()
 		_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.Good)
@@ -160,7 +175,7 @@ func _lost() -> void:
 	if is_collected:
 		_reparent_to_earth.call_deferred()
 		if current_zone == 0:
-			Global.baby_ocean.emit() # bad coding practice here
+			Global.baby_ocean.emit()  # bad coding practice here
 			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.Sea)
 		else:
 			Global.baby_land_lost.emit()
@@ -198,6 +213,7 @@ func _set_burn_transparency(value: float) -> void:
 	if burn_material:
 		burn_material.set_shader_parameter("transparency", value)
 
+
 func _on_area_entered(area: Area2D):
 	if area.is_in_group("earth"):
 		# Max volume when touching earth
@@ -207,7 +223,7 @@ func _on_area_entered(area: Area2D):
 		if current_zone == 0:
 			for zone in get_tree().get_nodes_in_group("zones"):
 				if area2d.overlaps_area(zone):
-					if (current_zone != target_zone):
+					if current_zone != target_zone:
 						current_zone = zone.check_zone()
 
 		if current_zone == target_zone and is_collected:
@@ -215,7 +231,7 @@ func _on_area_entered(area: Area2D):
 			return
 		_lost()
 		return
-	
+
 	if not is_collected:
 		if area.is_in_group("duck"):
 			line.hide()
@@ -224,11 +240,11 @@ func _on_area_entered(area: Area2D):
 		if area.is_in_group("earth"):
 			_lost()
 			return
-	
+
 	if area.is_in_group("zones"):
 		# dont success immediately, so duck has time to fall onto surface of earth
 		# else floats sometimes
 		# Track which zone the baby is in (for when it hits earth)
-		if (area.check_zone() > 0 and current_zone != target_zone):
+		if area.check_zone() > 0 and current_zone != target_zone:
 			current_zone = area.check_zone()
 		return

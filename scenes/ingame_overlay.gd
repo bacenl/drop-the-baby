@@ -28,7 +28,9 @@ var color_textures = [
 	preload("res://resources/shaders/preset_colors/color_6.tres"),
 ]
 
-var _score_scale_material: ShaderMaterial = preload("res://resources/shaders/ui_scale_material.tres")
+var _score_scale_material: ShaderMaterial = preload(
+	"res://resources/shaders/ui_scale_material.tres"
+)
 var _thumb_scale_material: ShaderMaterial
 var _can_restart := false
 var _previous_reputation := 0
