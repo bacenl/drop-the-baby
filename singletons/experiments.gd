@@ -56,6 +56,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"tapered",
 		"description": "Constant-width ribbon, or a trail that narrows to a point.",
 	},
+	{
+		"id": &"baby_trail",
+		"label": "Baby trail",
+		"variants": [&"streak", &"comet"],
+		"default": &"comet",
+		"description": "Long white streak, or a short tail in the baby's colour.",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).

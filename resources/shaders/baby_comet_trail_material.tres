@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/shaders/baby_comet_trail.gdshader" id="1_comet"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_comet")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/opacity = 1.0
+shader_parameter/tail_fade_power = 1.3
+shader_parameter/sparkle = 0.6
