@@ -1,24 +1,5 @@
 extends Control
 
-@onready var top_right: VBoxContainer = $TopRight
-@onready var top_left: VBoxContainer = $TopLeft
-@onready var middle: Control = $Middle
-
-@onready var thumb_1: TextureRect = $TopRight/Reputation/Thumb1
-@onready var thumb_2: TextureRect = $TopRight/Reputation/Thumb2
-@onready var thumb_3: TextureRect = $TopRight/Reputation/Thumb3
-@onready var thumbs: Array[TextureRect] = [thumb_1, thumb_2, thumb_3]
-
-@onready var current_score_label: Label = $TopRight/CurrentScoreWrapper/CurrentScore
-@onready var score_thumb: TextureRect = $TopRight/CurrentScoreWrapper/ScoreThumb
-@onready var current_final_score_label: Label = $Middle/ColorRect/Control/CurrentFinalScore
-@onready var high_score_label: Label = $Middle/ColorRect/Control/HighScore
-
-@onready var next_duck: TextureRect = $TopLeft/CurrentScoreWrapper/NextColor
-@onready var capacity_label: Label = $TopLeft/Capacity
-@onready var first_in_line_label: Label = $TopLeft/FirstInLineDummyText
-@onready var top_left_score_wrapper: HBoxContainer = $TopLeft/CurrentScoreWrapper
-
 var color_textures = [
 	preload("res://resources/shaders/preset_colors/color_1.tres"),
 	preload("res://resources/shaders/preset_colors/color_2.tres"),
@@ -34,6 +15,22 @@ var _score_scale_material: ShaderMaterial = preload(
 var _thumb_scale_material: ShaderMaterial
 var _can_restart := false
 var _previous_reputation := 0
+
+@onready var top_right: VBoxContainer = $TopRight
+@onready var top_left: VBoxContainer = $TopLeft
+@onready var middle: Control = $Middle
+@onready var thumb_1: TextureRect = $TopRight/Reputation/Thumb1
+@onready var thumb_2: TextureRect = $TopRight/Reputation/Thumb2
+@onready var thumb_3: TextureRect = $TopRight/Reputation/Thumb3
+@onready var thumbs: Array[TextureRect] = [thumb_1, thumb_2, thumb_3]
+@onready var current_score_label: Label = $TopRight/CurrentScoreWrapper/CurrentScore
+@onready var score_thumb: TextureRect = $TopRight/CurrentScoreWrapper/ScoreThumb
+@onready var current_final_score_label: Label = $Middle/ColorRect/Control/CurrentFinalScore
+@onready var high_score_label: Label = $Middle/ColorRect/Control/HighScore
+@onready var next_duck: TextureRect = $TopLeft/CurrentScoreWrapper/NextColor
+@onready var capacity_label: Label = $TopLeft/Capacity
+@onready var first_in_line_label: Label = $TopLeft/FirstInLineDummyText
+@onready var top_left_score_wrapper: HBoxContainer = $TopLeft/CurrentScoreWrapper
 
 
 func _ready() -> void:

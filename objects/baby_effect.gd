@@ -1,17 +1,17 @@
 class_name BabyEffect
 extends Node2D
 
-@onready var bad: Sprite2D = $Bad
-@onready var good: Sprite2D = $Good
-@onready var sea: Sprite2D = $Sea
-@onready var animation_player: AnimationPlayer = $AnimationPlayer
+enum BabyOutcomes { SEA, BURN, GOOD, BAD }
 
 static var baby_effect_scene = preload("res://objects/baby_effect.tscn")
 
 var linked_baby: Baby
 var outcome: BabyOutcomes
 
-enum BabyOutcomes { SEA, BURN, GOOD, BAD }
+@onready var bad: Sprite2D = $Bad
+@onready var good: Sprite2D = $Good
+@onready var sea: Sprite2D = $Sea
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 
 static func spawn_baby_effect(baby_outcome: BabyOutcomes, baby: Baby = null):

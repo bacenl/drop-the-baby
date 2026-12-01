@@ -1,8 +1,5 @@
 extends Node2D
 
-@onready var bgm_player: AudioStreamPlayer2D
-@onready var sfx_players: Array[AudioStreamPlayer2D] = []
-
 const MAX_SFX_PLAYERS = 8  # Maximum number of simultaneous sound effects
 const SFX_FADE_OUT_DURATION = 5.0  # Duration in seconds for SFX fade out
 
@@ -21,6 +18,9 @@ var success = load("res://resources/sounds/sfx/success.mp3")
 var lost = load("res://resources/sounds/sfx/lost.wav")
 var five_points = load("res://resources/sounds/sfx/five_points.mp3")
 var game_end = load("res://resources/sounds/sfx/game_end.mp3")
+
+@onready var bgm_player: AudioStreamPlayer2D
+@onready var sfx_players: Array[AudioStreamPlayer2D] = []
 
 
 func _ready() -> void:

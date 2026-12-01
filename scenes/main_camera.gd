@@ -1,11 +1,11 @@
 extends Camera2D
 
-@onready
-var main_menu_overlay: Control = get_node_or_null("../MainMenuOverlayCanvas/MainMenuOverlay")
-
 var base_position: Vector2
 var menu_offset: Vector2 = Vector2(0, -80)
 var lerp_speed: float = 5.0
+
+@onready
+var main_menu_overlay: Control = get_node_or_null("../MainMenuOverlayCanvas/MainMenuOverlay")
 
 
 func _ready() -> void:

@@ -11,15 +11,8 @@ var color_textures = [
 	preload("res://resources/shaders/preset_colors/color_5.tres"),
 	preload("res://resources/shaders/preset_colors/color_6.tres"),
 ]
-
 var fire_material = preload("res://resources/shaders/fire_material.tres")
 var burning_sound = preload("res://resources/sounds/sfx/burning.wav")
-
-@onready var sprite: Sprite2D = $"Sprite2D"
-@onready var line: Line2D = $"Line2D"
-@onready var area2d: Area2D = $"Area2D"
-@onready var duck: Duck = $"../../Duck"
-
 var is_falling: bool = true
 var fall_direction: Vector2
 var fall_speed: float
@@ -27,11 +20,15 @@ var is_collected: bool = false  # To determine whether dropped into a correct zo
 var current_zone: int = 0  # Secondary check if duck is dropped in correct zone
 var target_zone: int = 1
 var rng = RandomNumberGenerator.new()
-
 var is_burning: bool = false
 var burn_material: ShaderMaterial
 var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
+
+@onready var sprite: Sprite2D = $"Sprite2D"
+@onready var line: Line2D = $"Line2D"
+@onready var area2d: Area2D = $"Area2D"
+@onready var duck: Duck = $"../../Duck"
 
 
 func _notification(what: int) -> void:

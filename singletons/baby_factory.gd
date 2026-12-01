@@ -1,16 +1,15 @@
 extends Node2D
 
-var baby_resource = preload("res://objects/baby.tscn")
-
 # Difficulty settings
 const FIRST_SPAWN_DELAY: float = 0.5  # Time before first baby spawns
 const BASE_SPAWN_INTERVAL: float = 2.5  # Starting spawn interval (seconds)
 const MIN_SPAWN_INTERVAL: float = 1.2  # Fastest spawn rate (remains playable)
 const DIFFICULTY_SCALE_SCORE: int = 5  # Score at which difficulty is ~halfway to max
 
+var baby_resource = preload("res://objects/baby.tscn")
+
 # Spawn radius - calculated to be outside screen
 var spawn_radius: float = 500  # Will be recalculated in _ready
-
 var timer: float = 0
 var current_spawn_interval: float = BASE_SPAWN_INTERVAL
 

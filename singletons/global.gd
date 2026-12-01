@@ -33,6 +33,11 @@ signal capacity_changed(count: int)
 
 # Game state
 enum GameState { MAIN_MENU, PLAYING, PAUSED, GAME_OVER }
+
+# Game globals
+const CENTER: Vector2 = Vector2(0, 0)
+const MAX_REPUTATION: int = 3
+
 var current_state: GameState = GameState.MAIN_MENU
 
 # Control variables (read-only, updated by state functions)
@@ -41,14 +46,9 @@ var game_is_paused: bool = false
 var game_is_over: bool = false
 var in_main_menu: bool = true
 
-# Game globals
-const CENTER: Vector2 = Vector2(0, 0)
-
 # Score tracking
 var score: int = 0
 var high_score: int = 0
-
-const MAX_REPUTATION: int = 3
 var reputation: int
 
 

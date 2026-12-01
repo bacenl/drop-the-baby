@@ -6,24 +6,22 @@ const BABY_CAPACITY: int = 5
 const VERTICAL_ACCELERATION: float = 500
 const MIN_RADIUS: float = 150
 const MAX_RADIUS: float = 265
+const TRAIL_POINT_COUNT: int = 30
+const TRAIL_POINT_LIFETIME: float = 0.5
 
 var curr_radius: float
 var curr_speed: float
 var theta_rad: float = 0
-
 var local_x_offset_array = [-5, -5, -10, -15, -25]
 var y_offset = -20
 var local_y_offset_array = [y_offset, y_offset * 2, y_offset * 3, y_offset * 4, y_offset * 5]
 var baby_array: Array[Baby] = []
+var trail_points: Array[Dictionary] = []  # {position: Vector2, age: float}
+var trail_fading: bool = false
 
 @onready var jail: Node2D = $Jail
 @onready var jail_animation: AnimationPlayer = $Jail/AnimationPlayer
 @onready var line: Line2D = $Line2D
-
-const TRAIL_POINT_COUNT: int = 30
-const TRAIL_POINT_LIFETIME: float = 0.5
-var trail_points: Array[Dictionary] = []  # {position: Vector2, age: float}
-var trail_fading: bool = false
 
 
 func _ready() -> void:
