@@ -5,8 +5,8 @@
 [resource]
 resource_local_to_scene = true
 shader = ExtResource("1_galactic")
-shader_parameter/edge_color = Color(1, 1, 1, 0.59607846)
-shader_parameter/center_color = Color(0.46507323, 0.30267024, 0.2907267, 0.3019608)
+shader_parameter/edge_color = Color(1, 1, 1, 0.45)
+shader_parameter/center_color = Color(0.46507323, 0.30267024, 0.2907267, 0.24)
 shader_parameter/edge_width = 0.15
 shader_parameter/spark_density = 20.0
 shader_parameter/spark_brightness = 1.0
