@@ -8,6 +8,9 @@ const TRAIL_POINT_COUNT: int = 30
 const TRAIL_POINT_LIFETIME: float = 0.5
 ## Catmull-Rom points inserted per trail segment to hide per-frame corners.
 const TRAIL_SUBDIVISIONS: int = 3
+## Trail width multiplier at the duck and at the tail end: it tapers to a point.
+const TRAIL_HEAD_WIDTH: float = 1.0
+const TRAIL_TAIL_WIDTH: float = 0.08
 ## "tilt": fraction of the true heading angle applied, and how fast it follows.
 const TILT_AMOUNT: float = 0.6
 const TILT_RESPONSE: float = 12.0
@@ -34,6 +37,11 @@ func _ready() -> void:
 	Global.game_ended.connect(_on_game_ended)
 	Global.game_started.connect(_on_game_started)
 	Global.return_to_main_menu.connect(_on_return_to_main_menu)
+
+	var taper := Curve.new()
+	taper.add_point(Vector2(0.0, TRAIL_HEAD_WIDTH))
+	taper.add_point(Vector2(1.0, TRAIL_TAIL_WIDTH))
+	line.width_curve = taper
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
