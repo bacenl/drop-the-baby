@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://resources/shaders/next_drop_vignette.gdshader" id="1_shader"]
+[ext_resource type="Script" path="res://scenes/next_drop_vignette.gd" id="2_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/strength = 0.0
+shader_parameter/max_alpha = 0.35
+shader_parameter/shape = 0
+shader_parameter/band = 0.16
+shader_parameter/radial_start = 0.6
+shader_parameter/pulse_amount = 0.0
+shader_parameter/pulse_speed = 4.0
+
+[node name="NextDropVignette" type="ColorRect"]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_script")

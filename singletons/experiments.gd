@@ -20,7 +20,22 @@ const CLI_PREFIX := "--ab="
 ## Ordered list shown in Settings. Each entry:
 ##   id: StringName, label: String, variants: Array[StringName] (first is the
 ##   control), default: StringName, description: String (shown as tooltip).
-const DEFINITIONS: Array[Dictionary] = []
+const DEFINITIONS: Array[Dictionary] = [
+	{
+		"id": &"next_drop_vignette",
+		"label": "Next-drop vignette",
+		"variants": [&"off", &"edge", &"radial"],
+		"default": &"edge",
+		"description": "Screen-edge tint in the next baby's colour.",
+	},
+	{
+		"id": &"next_drop_vignette_motion",
+		"label": "Vignette motion",
+		"variants": [&"steady", &"pulse"],
+		"default": &"steady",
+		"description": "Whether the next-drop vignette gently pulses.",
+	},
+]
 
 ## When false, set_variant() changes only this session (used by tests).
 var persist := true
