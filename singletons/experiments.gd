@@ -70,6 +70,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"flame",
 		"description": "Recolour the baby orange, or keep its colour and add a flame plume.",
 	},
+	{
+		"id": &"hud_style",
+		"label": "HUD",
+		"variants": [&"classic", &"sticker"],
+		"default": &"sticker",
+		"description": "Text HUD, or capacity bar + hearts + score + key hints.",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).

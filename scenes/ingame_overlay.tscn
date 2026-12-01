@@ -5,6 +5,27 @@
 [ext_resource type="Material" uid="uid://cekchnvy84rs0" path="res://resources/shaders/preset_colors/color_ui.tres" id="2_6uvmq"]
 [ext_resource type="Texture2D" uid="uid://bqcatyhrp8jr6" path="res://resources/art/heart.png" id="2_fce62"]
 [ext_resource type="Texture2D" uid="uid://dnv6tmda4xwkh" path="res://resources/art/duck_baby.png" id="4_fce62"]
+[ext_resource type="PackedScene" path="res://scenes/hud/capacity_bar.tscn" id="5_bar"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hint_plate"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.055, 0.078, 0.188, 0.72)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_keycap"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(1, 0.953, 0.839, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="IngameOverlay" type="MarginContainer"]
 anchors_preset = 15
@@ -168,3 +189,136 @@ layout_mode = 2
 texture = ExtResource("4_fce62")
 expand_mode = 3
 flip_h = true
+
+[node name="Sticker" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CapacityBar" parent="Sticker" instance=ExtResource("5_bar")]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 54.0
+offset_right = 124.0
+offset_bottom = 384.0
+
+[node name="LivesScore" type="VBoxContainer" parent="Sticker"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -214.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 120.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = -12
+
+[node name="Hearts" type="HBoxContainer" parent="Sticker/LivesScore"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Heart1" type="TextureRect" parent="Sticker/LivesScore/Hearts"]
+custom_minimum_size = Vector2(36, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_fce62")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart2" type="TextureRect" parent="Sticker/LivesScore/Hearts"]
+custom_minimum_size = Vector2(36, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_fce62")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart3" type="TextureRect" parent="Sticker/LivesScore/Hearts"]
+custom_minimum_size = Vector2(36, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_fce62")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Sticker/LivesScore"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+vertical_alignment = 2
+theme_override_colors/font_color = Color(0.576, 0.663, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "DELIVERED"
+horizontal_alignment = 2
+
+[node name="Score" type="Label" parent="Sticker/LivesScore"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 50
+text = "0"
+horizontal_alignment = 2
+
+[node name="Hints" type="PanelContainer" parent="Sticker"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -48.0
+offset_right = 180.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_hint_plate")
+
+[node name="Row" type="HBoxContainer" parent="Sticker/Hints"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="SpaceKey" type="PanelContainer" parent="Sticker/Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="Sticker/Hints/Row/SpaceKey"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 17
+text = "Space"
+
+[node name="Dive" type="Label" parent="Sticker/Hints/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "hold to dive"
+
+[node name="Gap" type="Control" parent="Sticker/Hints/Row"]
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DropKey" type="PanelContainer" parent="Sticker/Hints/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="Sticker/Hints/Row/DropKey"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 17
+text = "D"
+
+[node name="Drop" type="Label" parent="Sticker/Hints/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "drop next baby"

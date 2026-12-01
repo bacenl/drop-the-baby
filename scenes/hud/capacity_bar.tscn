@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hud/capacity_bar.gd" id="1_bar"]
+[ext_resource type="Texture2D" uid="uid://dnv6tmda4xwkh" path="res://resources/art/duck_baby.png" id="2_baby"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_pill"]
+content_margin_left = 8.0
+content_margin_right = 12.0
+bg_color = Color(0.055, 0.078, 0.188, 0.72)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.953, 0.839, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_key"]
+bg_color = Color(1, 0.953, 0.839, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[node name="CapacityBar" type="Control"]
+custom_minimum_size = Vector2(110, 330)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 110.0
+offset_bottom = 330.0
+mouse_filter = 2
+script = ExtResource("1_bar")
+
+[node name="CountPill" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 74.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pill")
+
+[node name="Row" type="HBoxContainer" parent="CountPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Baby" type="TextureRect" parent="CountPill/Row"]
+custom_minimum_size = Vector2(28, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_baby")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="Count" type="Label" parent="CountPill/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 22
+text = "0/5"
+vertical_alignment = 1
+
+[node name="Slots" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 46.0
+offset_right = 42.0
+offset_bottom = 324.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="NextKey" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 54.0
+offset_top = 285.0
+offset_right = 95.0
+offset_bottom = 313.0
+mouse_filter = 2
+
+[node name="Arrow" type="Polygon2D" parent="NextKey"]
+color = Color(1, 0.953, 0.839, 1)
+polygon = PackedVector2Array(0, 14, 9, 7, 9, 21)
+
+[node name="Key" type="Panel" parent="NextKey"]
+layout_mode = 0
+offset_left = 13.0
+offset_right = 41.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_key")
+
+[node name="Label" type="Label" parent="NextKey/Key"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 20
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
