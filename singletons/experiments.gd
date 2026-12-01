@@ -57,6 +57,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"description": "Recolour the baby orange, or keep its colour and add a flame plume.",
 	},
 	{
+		"id": &"baby_spawn",
+		"label": "Baby spawning",
+		"variants": [&"classic", &"guaranteed"],
+		"default": &"guaranteed",
+		"description": "Guaranteed only spawns babies that can be caught and delivered.",
+	},
+	{
 		"id": &"background_render",
 		"label": "Background",
 		"variants": [&"full", &"buffered"],

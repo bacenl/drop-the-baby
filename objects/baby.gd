@@ -30,6 +30,8 @@ var is_collected: bool = false  # To determine whether dropped into a correct zo
 var current_zone: int = 0  # Secondary check if duck is dropped in correct zone
 var target_zone: int = 1
 var rng = RandomNumberGenerator.new()
+## Set by the spawner before the baby enters the tree; 0 = pick a random zone.
+var assigned_zone: int = 0
 var is_burning: bool = false
 var burn_material: ShaderMaterial
 var is_resolved: bool = false
@@ -171,7 +173,7 @@ static func _flame_quad_texture() -> Texture2D:
 
 
 func _set_target_zone() -> void:
-	target_zone = rng.randi_range(1, 6)
+	target_zone = assigned_zone if assigned_zone > 0 else rng.randi_range(1, 6)
 	sprite.material = Global.zone_material(target_zone)
 
 
