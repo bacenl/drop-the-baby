@@ -149,6 +149,13 @@ func _on_game_started() -> void:
 func _on_return_to_main_menu() -> void:
 	jail.hide()
 	jail_animation.stop()
+	# Leaving mid-run: discard carried babies so the next run starts empty.
+	for baby in baby_array:
+		if is_instance_valid(baby):
+			baby.queue_free()
+	baby_array.clear()
+	Global.update_next_duck.emit(get_next_baby_target())
+	Global.capacity_changed.emit(0)
 
 
 func _update_trail(delta: float) -> void:

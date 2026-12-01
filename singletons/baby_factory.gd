@@ -19,6 +19,7 @@ func _ready() -> void:
 	Global.game_started.connect(_on_game_started)
 	Global.game_ended.connect(_on_game_ended)
 	Global.score_changed.connect(_on_score_changed)
+	Global.return_to_main_menu.connect(_clear_all_babies)
 
 
 func _calculate_spawn_radius() -> void:
