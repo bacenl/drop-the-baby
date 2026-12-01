@@ -74,6 +74,17 @@ func get_next_baby_target() -> int:
 	return baby_array[0].target_zone
 
 
+## Tells the HUD what the duck is carrying after any change to baby_array.
+func _broadcast_cargo() -> void:
+	var zones: Array[int] = []
+	for baby in baby_array:
+		if is_instance_valid(baby):
+			zones.append(baby.target_zone)
+	Global.update_next_duck.emit(get_next_baby_target())
+	Global.capacity_changed.emit(zones.size())
+	Global.cargo_changed.emit(zones)
+
+
 func add_baby(baby: Baby) -> void:
 	if baby_array.size() >= BABY_CAPACITY:
 		return
@@ -90,8 +101,7 @@ func add_baby(baby: Baby) -> void:
 	baby.reset_burn()
 
 	_update_baby_positions()
-	Global.update_next_duck.emit(get_next_baby_target())
-	Global.capacity_changed.emit(baby_array.size())
+	_broadcast_cargo()
 
 
 func _drop_baby() -> void:
@@ -111,8 +121,7 @@ func _drop_baby() -> void:
 	baby.fall_speed = 2
 	baby.position = global_pos
 
-	Global.update_next_duck.emit(get_next_baby_target())
-	Global.capacity_changed.emit(baby_array.size())
+	_broadcast_cargo()
 	_update_baby_positions()
 
 
@@ -184,6 +193,7 @@ func _drop_all_babies() -> void:
 		baby.is_falling = true
 		baby.fall_direction = Global.CENTER - global_pos
 		baby.fall_speed = 2
+	_broadcast_cargo()
 
 
 func _on_game_started() -> void:
@@ -202,8 +212,7 @@ func _on_return_to_main_menu() -> void:
 		if is_instance_valid(baby):
 			baby.queue_free()
 	baby_array.clear()
-	Global.update_next_duck.emit(get_next_baby_target())
-	Global.capacity_changed.emit(0)
+	_broadcast_cargo()
 
 
 func _update_trail(delta: float) -> void:

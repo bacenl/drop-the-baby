@@ -30,6 +30,8 @@ signal baby_lost
 # Baby queue
 signal update_next_duck(int)
 signal capacity_changed(count: int)
+## Zones of every carried baby in drop order (index 0 drops next). Empty when not carrying.
+signal cargo_changed(zones: Array[int])
 
 # Game state
 enum GameState { MAIN_MENU, PLAYING, PAUSED, GAME_OVER }
