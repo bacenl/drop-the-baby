@@ -18,9 +18,6 @@ const SEEK_RUNS: Array[SpawnPlanner.Run] = [
 ]
 ## Candidates tried before re-checking which falling babies are beyond saving.
 const MAX_CANDIDATES: int = 8
-const ZONE_COUNT: int = 6
-## Polygon points closer to Earth's centre than this are the wedge's apex, not its rim.
-const ZONE_RIM_MIN_RADIUS: float = 20.0
 
 var baby_resource = preload("res://objects/baby.tscn")
 
@@ -138,7 +135,7 @@ func _update_doomed(world: SpawnPlanner.World, babies: Array[Baby]) -> void:
 func _next_candidate() -> void:
 	_seek_stage = 0
 	_candidate_angle = randf_range(0.0, TAU)
-	_candidate_zone = randi_range(1, ZONE_COUNT)
+	_candidate_zone = randi_range(1, ZoneArcs.ZONE_COUNT)
 	_candidate_variant = _candidates_tried % SpawnPlanner.VARIANTS
 
 
@@ -179,30 +176,10 @@ func snapshot(babies_out: Array[Baby] = [], end_of_frame: bool = false) -> Spawn
 	return world
 
 
-## Each zone's wedge as (centre angle, half width) in Earth's frame, measured
-## from the zone collision polygons so it follows any scene edit.
+## Each zone's wedge in Earth's frame (see ZoneArcs), measured once.
 func _get_zone_arcs() -> Array[Vector2]:
-	if not _zone_arcs.is_empty():
-		return _zone_arcs
-	_zone_arcs.resize(ZONE_COUNT)
-	for zone: Area2D in get_tree().get_nodes_in_group("zones"):
-		var rim := Vector2.ZERO
-		var angles: Array[float] = []
-		for shape in zone.get_children():
-			var polygon := shape as CollisionPolygon2D
-			if polygon == null:
-				continue
-			var to_earth := zone.transform * polygon.transform
-			for point in polygon.polygon:
-				var in_earth := to_earth * point
-				if in_earth.length() >= ZONE_RIM_MIN_RADIUS:
-					rim += in_earth.normalized()
-					angles.append(in_earth.angle())
-		var centre := rim.angle()
-		var half_width := 0.0
-		for angle in angles:
-			half_width = maxf(half_width, absf(angle_difference(centre, angle)))
-		_zone_arcs[zone.check_zone() - 1] = Vector2(centre, half_width)
+	if _zone_arcs.is_empty():
+		_zone_arcs = ZoneArcs.measure(get_tree())
 	return _zone_arcs
 
 
