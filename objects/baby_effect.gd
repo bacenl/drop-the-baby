@@ -11,7 +11,7 @@ static var baby_effect_scene = preload("res://objects/baby_effect.tscn")
 var linked_baby: Baby
 var outcome: BabyOutcomes
 
-enum BabyOutcomes { Sea, Burn, Good, Bad }
+enum BabyOutcomes { SEA, BURN, GOOD, BAD }
 
 
 static func spawn_baby_effect(baby_outcome: BabyOutcomes, baby: Baby = null):
@@ -24,11 +24,11 @@ static func spawn_baby_effect(baby_outcome: BabyOutcomes, baby: Baby = null):
 func _ready() -> void:
 	top_level = true
 
-	if outcome == BabyOutcomes.Good:
+	if outcome == BabyOutcomes.GOOD:
 		good.visible = true
-	elif outcome == BabyOutcomes.Bad:
+	elif outcome == BabyOutcomes.BAD:
 		bad.visible = true
-	elif outcome == BabyOutcomes.Sea:
+	elif outcome == BabyOutcomes.SEA:
 		sea.visible = true
 
 	animation_player.animation_finished.connect(_on_animation_finished)

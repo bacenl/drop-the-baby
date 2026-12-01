@@ -1,11 +1,11 @@
 class_name Duck
 extends Node2D
 
-var BASE_SPEED: float = 8
-var BABY_CAPACITY: float = 5
-var VERTICAL_ACCELERATION: float = 500
-var MIN_RADIUS: float = 150
-var MAX_RADIUS: float = 265
+const BASE_SPEED: float = 8
+const BABY_CAPACITY: int = 5
+const VERTICAL_ACCELERATION: float = 500
+const MIN_RADIUS: float = 150
+const MAX_RADIUS: float = 265
 
 var curr_radius: float
 var curr_speed: float
@@ -20,8 +20,8 @@ var baby_array: Array[Baby] = []
 @onready var jail_animation: AnimationPlayer = $Jail/AnimationPlayer
 @onready var line: Line2D = $Line2D
 
-var TRAIL_POINT_COUNT: int = 30
-var TRAIL_POINT_LIFETIME: float = 0.5
+const TRAIL_POINT_COUNT: int = 30
+const TRAIL_POINT_LIFETIME: float = 0.5
 var trail_points: Array[Dictionary] = []  # {position: Vector2, age: float}
 var trail_fading: bool = false
 

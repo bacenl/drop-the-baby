@@ -140,7 +140,7 @@ func _animate_health_pop(remaining_health: int) -> void:
 	var duration := 0.15
 
 	# Create a new material instance for the health animation
-	_thumb_scale_material = preload("res://resources/shaders/ui_scale_material.tres").duplicate()
+	_thumb_scale_material = _score_scale_material.duplicate()
 
 	# Apply to all remaining visible thumbs
 	for i in range(remaining_health):

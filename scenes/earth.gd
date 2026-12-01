@@ -1,6 +1,6 @@
 extends Node2D
 
-var ROTATION_SPEED = 0.05
+const ROTATION_SPEED: float = 0.05
 var theta_rad = 0
 
 

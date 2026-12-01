@@ -1,7 +1,7 @@
 class_name Baby
 extends Node2D
 
-var DEFAULT_FALL_SPEED: float = 0.18
+const DEFAULT_FALL_SPEED: float = 0.18
 
 var color_textures = [
 	preload("res://resources/shaders/preset_colors/color_1.tres"),
@@ -160,7 +160,7 @@ func _success() -> void:
 	line.hide()
 	if is_collected:
 		_reparent_to_earth.call_deferred()
-		_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.Good)
+		_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.GOOD)
 	else:
 		queue_free.call_deferred()
 
@@ -176,10 +176,10 @@ func _lost() -> void:
 		_reparent_to_earth.call_deferred()
 		if current_zone == 0:
 			Global.baby_ocean.emit()  # bad coding practice here
-			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.Sea)
+			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.SEA)
 		else:
 			Global.baby_land_lost.emit()
-			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.Bad)
+			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.BAD)
 	elif is_burning and burn_material:
 		_reparent_to_earth.call_deferred()
 		burn_material.set_shader_parameter("y_position_2", 0.0)

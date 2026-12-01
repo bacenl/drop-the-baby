@@ -42,13 +42,13 @@ var game_is_over: bool = false
 var in_main_menu: bool = true
 
 # Game globals
-var CENTER: Vector2 = Vector2(0, 0)
+const CENTER: Vector2 = Vector2(0, 0)
 
 # Score tracking
 var score: int = 0
 var high_score: int = 0
 
-var MAX_REPUTATION: int = 3
+const MAX_REPUTATION: int = 3
 var reputation: int
 
 
