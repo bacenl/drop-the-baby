@@ -50,13 +50,6 @@ const DEFINITIONS: Array[Dictionary] = [
 		"description": "Tilt the duck's nose along its climb/dive direction.",
 	},
 	{
-		"id": &"duck_trail",
-		"label": "Duck trail",
-		"variants": [&"ribbon", &"tapered"],
-		"default": &"tapered",
-		"description": "Constant-width ribbon, or a trail that narrows to a point.",
-	},
-	{
 		"id": &"baby_trail",
 		"label": "Baby trail",
 		"variants": [&"streak", &"comet"],

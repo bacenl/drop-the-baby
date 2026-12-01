@@ -15,9 +15,6 @@ const RADIAL_EASE_ACCELERATION: float = 5000.0
 ## "tilt": fraction of the true heading angle applied, and how fast it follows.
 const TILT_AMOUNT: float = 0.6
 const TILT_RESPONSE: float = 12.0
-## "tapered" trail: width multiplier from the duck (0) to the tail end (1).
-const TAPERED_TRAIL_HEAD: float = 1.0
-const TAPERED_TRAIL_TAIL: float = 0.08
 
 var curr_radius: float
 var curr_speed: float
@@ -45,8 +42,6 @@ func _ready() -> void:
 	Global.game_ended.connect(_on_game_ended)
 	Global.game_started.connect(_on_game_started)
 	Global.return_to_main_menu.connect(_on_return_to_main_menu)
-	Experiments.changed.connect(_on_experiment_changed)
-	_apply_trail_style()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -149,21 +144,6 @@ func _handle_input(delta: float) -> void:
 
 	if Input.is_action_just_pressed("drop"):
 		_drop_baby()
-
-
-func _on_experiment_changed(id: StringName, _variant: StringName) -> void:
-	if id == &"duck_trail":
-		_apply_trail_style()
-
-
-func _apply_trail_style() -> void:
-	if Experiments.is_variant(&"duck_trail", &"tapered"):
-		var curve := Curve.new()
-		curve.add_point(Vector2(0.0, TAPERED_TRAIL_HEAD))
-		curve.add_point(Vector2(1.0, TAPERED_TRAIL_TAIL))
-		line.width_curve = curve
-	else:
-		line.width_curve = null
 
 
 func _update_tilt(delta: float) -> void:
