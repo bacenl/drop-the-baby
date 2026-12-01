@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/settings_menu.gd" id="1_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.08, 0.13, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.27, 0.37, 0.55, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.18, 0.27, 0.43, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button_active"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.29, 0.41, 0.6, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.55, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="Theme" id="Theme_settings"]
+default_font_size = 24
+Button/styles/focus = SubResource("StyleBox_button_focus")
+Button/styles/hover = SubResource("StyleBox_button_active")
+Button/styles/normal = SubResource("StyleBox_button")
+Button/styles/pressed = SubResource("StyleBox_button_active")
+TooltipLabel/font_sizes/font_size = 16
+
+[node name="SettingsMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_settings")
+
+[node name="Open" type="Button" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -66.0
+offset_right = 66.0
+offset_bottom = -18.0
+grow_vertical = 0
+focus_mode = 0
+tooltip_text = "Settings (Esc)"
+theme = SubResource("Theme_settings")
+
+[node name="Gear" type="Label" parent="Open"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+text = "⚙"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Overlay" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("Theme_settings")
+color = Color(0.02, 0.04, 0.1, 0.74)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Overlay/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/Center/Card"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Overlay/Center/Card/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="AudioHeader" type="Label" parent="Overlay/Center/Card/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.83, 1)
+theme_override_font_sizes/font_size = 16
+text = "AUDIO"
+
+[node name="MusicRow" type="HBoxContainer" parent="Overlay/Center/Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Overlay/Center/Card/Rows/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Music"
+
+[node name="Music" type="Button" parent="Overlay/Center/Card/Rows/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "On"
+
+[node name="SoundRow" type="HBoxContainer" parent="Overlay/Center/Card/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Overlay/Center/Card/Rows/SoundRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sound effects"
+
+[node name="Sound" type="Button" parent="Overlay/Center/Card/Rows/SoundRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "On"
+
+[node name="ExperimentsHeader" type="Label" parent="Overlay/Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.83, 1)
+theme_override_font_sizes/font_size = 16
+text = "A/B TESTS"
+
+[node name="Experiments" type="VBoxContainer" parent="Overlay/Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResetExperiments" type="Button" parent="Overlay/Center/Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Reset A/B tests to defaults"
+
+[node name="Spacer" type="Control" parent="Overlay/Center/Card/Rows"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Overlay/Center/Card/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MainMenu" type="Button" parent="Overlay/Center/Card/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Main menu"
+
+[node name="Done" type="Button" parent="Overlay/Center/Card/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Done"
