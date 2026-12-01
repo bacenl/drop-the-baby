@@ -18,8 +18,9 @@ const BURN_OUT_SECONDS: float = 0.7
 ## Sprite tint at full burn progress; keeps the zone colour readable.
 const SCORCH_TINT: Color = Color(1.0, 0.72, 0.55)
 const FLAME_TEXTURE_SIZE: Vector2i = Vector2i(16, 32)
-## A dropped baby keeps its size while it falls, then shrinks away into the
-## planet over this long once it has landed.
+## A dropped baby keeps its size while it falls and for LANDED_HOLD_SECONDS
+## after landing, then shrinks away over LANDED_SHRINK_SECONDS.
+const LANDED_HOLD_SECONDS: float = 0.5
 const LANDED_SHRINK_SECONDS: float = 0.5
 
 static var _flame_texture: Texture2D
@@ -286,6 +287,7 @@ func _set_burn_transparency(value: float) -> void:
 
 func _shrink_into_earth() -> void:
 	var tween := create_tween()
+	tween.tween_interval(LANDED_HOLD_SECONDS)
 	tween.tween_property(self, "scale", Vector2.ZERO, LANDED_SHRINK_SECONDS).set_ease(Tween.EASE_IN)
 
 

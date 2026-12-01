@@ -110,7 +110,6 @@ func _drop_baby() -> void:
 	baby.fall_direction = Global.CENTER - global_pos
 	baby.fall_speed = 2
 	baby.position = global_pos
-	baby.scale *= scale  # Keep the size it had while riding on the (scaled) duck.
 
 	_broadcast_cargo()
 	_update_baby_positions()
@@ -147,7 +146,6 @@ func _drop_all_babies() -> void:
 		self.get_parent().add_child(baby)
 		baby.remove_from_group("duck")
 		baby.position = global_pos
-		baby.scale *= scale
 		baby.is_falling = true
 		baby.fall_direction = Global.CENTER - global_pos
 		baby.fall_speed = 2
