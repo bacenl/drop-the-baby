@@ -3,7 +3,7 @@
 Target: `hud.svg` (preview `hud-preview.jpg`). Canvas is the 1152×648 game viewport, previewed
 at 1920×1080. Render with `python -c "import cairosvg; cairosvg.svg2png(url='hud.svg',
 write_to='hud.png', output_width=1920, output_height=1080)"` (needs the Boogaloo font installed).
-Live as the `sticker` variant of A/B test `hud_style`; `classic` keeps the old text HUD.
+This is the game's only HUD; the old text HUD (`classic`) was removed after playtesting.
 
 **Direction.** Uses what the game already has: Boogaloo type, cream outlines in the duck and
 baby sticker style (#FFF3D6), dark navy plates (#0E1430 at 72%) over the night sky. Zone colours

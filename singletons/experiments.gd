@@ -57,13 +57,6 @@ const DEFINITIONS: Array[Dictionary] = [
 		"description": "Recolour the baby orange, or keep its colour and add a flame plume.",
 	},
 	{
-		"id": &"hud_style",
-		"label": "HUD",
-		"variants": [&"classic", &"sticker"],
-		"default": &"sticker",
-		"description": "Text HUD, or capacity bar + hearts + score + key hints.",
-	},
-	{
 		"id": &"background_render",
 		"label": "Background",
 		"variants": [&"full", &"buffered"],

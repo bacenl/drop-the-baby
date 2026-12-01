@@ -76,7 +76,6 @@ func _broadcast_cargo() -> void:
 		if is_instance_valid(baby):
 			zones.append(baby.target_zone)
 	Global.update_next_duck.emit(get_next_baby_target())
-	Global.capacity_changed.emit(zones.size())
 	Global.cargo_changed.emit(zones)
 
 
