@@ -16,6 +16,8 @@ const SFX_FADE_OUT_DURATION := 5.0  ## Seconds to fade SFX out after game over.
 const SILENT_DB := -60.0
 const DIVE_SOUND_COOLDOWN_MS := 250  ## Dive is tapped constantly; don't stack whooshes.
 const EXPERIMENT := &"audio"
+## The heartbeat loop was rejected in playtesting; off until a replacement is picked.
+const LAST_HEART_LOOP_ENABLED := false
 
 # Classic set (also used by polished where nothing was picked to replace it).
 const MENU_MUSIC: AudioStream = preload("res://resources/sounds/bgm/menu.wav")
@@ -176,7 +178,9 @@ func _on_sting_finished() -> void:
 
 
 func _update_last_heart() -> void:
-	var wanted := _is_polished() and Global.game_is_started and _reputation == 1
+	var wanted := (
+		LAST_HEART_LOOP_ENABLED and _is_polished() and Global.game_is_started and _reputation == 1
+	)
 	if wanted and not _last_heart_player.playing:
 		_last_heart_player.play()
 	elif not wanted:
