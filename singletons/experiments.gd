@@ -64,6 +64,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"description": "Guaranteed only spawns babies that can be caught and delivered.",
 	},
 	{
+		"id": &"capacity_bar_motion",
+		"label": "Capacity bar motion",
+		"variants": [&"flash", &"slide"],
+		"default": &"slide",
+		"description": "Flash a slot on pickup, or slide the stack down when a baby is dropped.",
+	},
+	{
 		"id": &"background_render",
 		"label": "Background",
 		"variants": [&"full", &"buffered"],

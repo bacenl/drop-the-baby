@@ -18,10 +18,12 @@ const NEXT_GLOW_COLOR := Color(1, 1, 1, 0.95)
 const FULL_COLOR := Color(1.0, 0.824, 0.29)
 const GLOSS_COLOR := Color(1, 1, 1, 0.28)
 const FILL_FLASH_SECONDS := 0.25
+const SLIDE_SECONDS := 0.12
 
 var _slots: Array[Panel] = []  # index 0 = bottom slot (drops next)
 var _gloss: Array[Panel] = []
 var _count := 0
+var _slide_tweens: Dictionary = {}  # slot -> Tween
 
 @onready var _slot_column: VBoxContainer = %Slots
 @onready var _count_pill: PanelContainer = %CountPill
@@ -54,8 +56,7 @@ func set_cargo(zones: Array[int]) -> void:
 		var filled := i < zones.size()
 		_slots[i].add_theme_stylebox_override("panel", _slot_style(zones, i))
 		_gloss[i].visible = filled
-	if _count > previous:
-		_flash(_slots[_count - 1])
+	_animate_change(previous)
 
 	var full := _count >= _slots.size()
 	_count_label.text = "%d/%d" % [_count, _slots.size()]
@@ -79,6 +80,35 @@ func _slot_style(zones: Array[int], index: int) -> StyleBoxFlat:
 	else:
 		_set_border(style, 3, OUTLINE_COLOR)
 	return style
+
+
+## A/B test capacity_bar_motion. flash: a pickup flashes its slot. slide: the
+## stack moves one slot's height, down after a drop and in from above on a pickup.
+func _animate_change(previous: int) -> void:
+	if _count == previous:
+		return
+	if Experiments.is_variant(&"capacity_bar_motion", &"flash"):
+		if _count > previous:
+			_flash(_slots[_count - 1])
+	elif _count < previous:
+		for index in _count:
+			_slide_in(index)
+	else:
+		_slide_in(_count - 1)
+
+
+## Starts slot `index` one step above its place and lets it settle quickly.
+func _slide_in(index: int) -> void:
+	var slot := _slots[index]
+	var step := SLOT_SIZE.y + _slot_column.get_theme_constant("separation")
+	var rest := (_slots.size() - 1 - index) * step
+	if _slide_tweens.has(slot):
+		_slide_tweens[slot].kill()
+	slot.position.y = rest - step
+	var tween := create_tween()
+	tween.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(slot, "position:y", rest, SLIDE_SECONDS)
+	_slide_tweens[slot] = tween
 
 
 func _flash(slot: Panel) -> void:
