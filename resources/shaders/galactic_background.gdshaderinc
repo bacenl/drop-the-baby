@@ -13,6 +13,8 @@ uniform vec4 nebula_color_3 : source_color = vec4(0.7, 0.2, 0.4, 1.0);
 uniform float star_density : hint_range(0.0, 500.0) = 200.0;
 uniform float star_brightness : hint_range(0.0, 2.0) = 1.0;
 uniform float star_flicker_speed : hint_range(0.0, 10.0) = 2.0;
+// 0 = steady stars, 1 = full twinkle.
+uniform float star_flicker_amount : hint_range(0.0, 1.0) = 1.0;
 
 // Nebula/fog settings
 uniform float nebula_intensity : hint_range(0.0, 1.0) = 0.4;
@@ -141,6 +143,8 @@ float stars(vec2 uv, float time) {
         star_size *= layer_brightness;
 
         // Smooth star shape with soft glow falloff
+        flicker = mix(1.0, flicker, star_flicker_amount);
+
         float star = exp(-dist * dist / (star_size * star_size * 0.5)); // Gaussian falloff
         float glow = exp(-dist * dist / (star_size * star_size * 8.0)) * 0.4; // Wider soft glow
 
