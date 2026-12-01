@@ -49,7 +49,9 @@ enum GameState { MAIN_MENU, PLAYING, PAUSED, GAME_OVER }
 
 # Game globals
 const CENTER: Vector2 = Vector2(0, 0)
-const MAX_REPUTATION: int = 3
+## Hearts: a run starts with START_REPUTATION and can earn up to MAX_REPUTATION.
+const MAX_REPUTATION: int = 5
+const START_REPUTATION: int = 3
 
 # Tint material per zone (continent); index = zone - 1. Zones are 1..6, 0 = sea.
 const ZONE_MATERIALS: Array[ShaderMaterial] = [
@@ -122,7 +124,7 @@ func go_to_main_menu() -> void:
 # Signal callbacks
 func _on_game_started() -> void:
 	score = 0
-	reputation = MAX_REPUTATION
+	reputation = START_REPUTATION
 	current_state = GameState.PLAYING
 	_update_control_vars()
 	score_changed.emit(score)
@@ -176,7 +178,7 @@ func _on_baby_success() -> void:
 	score += 1
 	score_changed.emit(score)
 
-	# Restore 1 reputation at every multiple of 10 if not at max
+	# Earn a heart at every multiple of 5 if not at max
 	if score % 5 == 0:
 		five_points.emit()
 		if reputation < MAX_REPUTATION:

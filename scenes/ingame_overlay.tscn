@@ -68,7 +68,7 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -214.0
+offset_left = -254.0
 offset_top = 14.0
 offset_right = -14.0
 offset_bottom = 120.0
@@ -83,22 +83,6 @@ theme_override_constants/separation = 10
 alignment = 2
 
 [node name="Heart1" type="TextureRect" parent="Sticker/LivesScore/Hearts"]
-custom_minimum_size = Vector2(36, 34)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("2_fce62")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Heart2" type="TextureRect" parent="Sticker/LivesScore/Hearts"]
-custom_minimum_size = Vector2(36, 34)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("2_fce62")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Heart3" type="TextureRect" parent="Sticker/LivesScore/Hearts"]
 custom_minimum_size = Vector2(36, 34)
 layout_mode = 2
 mouse_filter = 2

@@ -12,6 +12,9 @@ const BEST_COLOR := Color(0.576, 0.663, 0.8)
 const POP_SCALE := 1.3
 const POP_SECONDS := 0.15
 
+## One per possible heart (Global.MAX_REPUTATION), left to right.
+var hearts: Array[TextureRect] = []
+
 var _score_scale_material: ShaderMaterial = preload(
 	"res://resources/shaders/ui_scale_material.tres"
 )
@@ -22,11 +25,7 @@ var _hints_dismissed := false
 
 @onready var capacity_bar: Control = $Sticker/CapacityBar
 @onready var lives_score: Control = $Sticker/LivesScore
-@onready var hearts: Array[TextureRect] = [
-	$Sticker/LivesScore/Hearts/Heart1,
-	$Sticker/LivesScore/Hearts/Heart2,
-	$Sticker/LivesScore/Hearts/Heart3,
-]
+@onready var heart_row: HBoxContainer = $Sticker/LivesScore/Hearts
 @onready var score_label: Label = $Sticker/LivesScore/Score
 @onready var hints: Control = $Sticker/Hints
 @onready var game_over_card: Control = $Sticker/GameOverCard
@@ -35,6 +34,13 @@ var _hints_dismissed := false
 
 
 func _ready() -> void:
+	# The scene holds one heart; the rest are copies, so the row follows the max.
+	var template: TextureRect = heart_row.get_child(0)
+	hearts.append(template)
+	for i in range(1, Global.MAX_REPUTATION):
+		var heart: TextureRect = template.duplicate()
+		heart_row.add_child(heart)
+		hearts.append(heart)
 	Global.game_started.connect(_on_game_started)
 	Global.game_ended.connect(_on_game_ended)
 	Global.score_changed.connect(_on_score_changed)
@@ -46,12 +52,12 @@ func _ready() -> void:
 
 func _on_game_started() -> void:
 	_can_restart = false
-	_previous_reputation = Global.MAX_REPUTATION
+	_previous_reputation = Global.START_REPUTATION
 	_hints_dismissed = false
 	hints.modulate.a = 1.0
 	_set_hud_state(HudState.PLAYING)
 	score_label.text = "0"
-	_update_reputation(Global.MAX_REPUTATION)
+	_update_reputation(Global.START_REPUTATION)
 
 
 func _on_game_ended(_final_score: int) -> void:
