@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Global="*res://singletons/global.gd"
+Experiments="*res://singletons/experiments.gd"
 Audio="*res://scenes/audio.tscn"
 
 [display]
