@@ -15,9 +15,7 @@ const POP_SECONDS := 0.15
 ## One per possible heart (Global.MAX_REPUTATION), left to right.
 var hearts: Array[TextureRect] = []
 
-var _score_scale_material: ShaderMaterial = preload(
-	"res://resources/shaders/ui_scale_material.tres"
-)
+var _scale_material: ShaderMaterial = preload("res://resources/shaders/ui_scale_material.tres")
 var _heart_scale_material: ShaderMaterial
 var _can_restart := false
 var _previous_reputation := 0
@@ -26,7 +24,7 @@ var _hints_dismissed := false
 @onready var capacity_bar: Control = $Sticker/CapacityBar
 @onready var lives_score: Control = $Sticker/LivesScore
 @onready var heart_row: HBoxContainer = $Sticker/LivesScore/Hearts
-@onready var score_label: Label = $Sticker/LivesScore/Score
+@onready var score_number: RollingNumber = $Sticker/LivesScore/Score
 @onready var hints: Control = $Sticker/Hints
 @onready var game_over_card: Control = $Sticker/GameOverCard
 @onready var game_over_score: Label = $Sticker/GameOverCard/Rows/Score
@@ -56,7 +54,7 @@ func _on_game_started() -> void:
 	_hints_dismissed = false
 	hints.modulate.a = 1.0
 	_set_hud_state(HudState.PLAYING)
-	score_label.text = "0"
+	score_number.set_value(0, false)
 	_update_reputation(Global.START_REPUTATION)
 
 
@@ -79,15 +77,12 @@ func _on_game_ended(_final_score: int) -> void:
 
 
 func _on_score_changed(new_score: int) -> void:
-	score_label.text = str(new_score)
-	# Shader-based scale: containers would override a Control's own scale.
-	score_label.material = _score_scale_material
-	_pop(_score_scale_material)
+	score_number.set_value(new_score)
 
 
 func _on_reputation_changed(new_reputation: int) -> void:
 	if new_reputation < _previous_reputation:
-		_heart_scale_material = _score_scale_material.duplicate()
+		_heart_scale_material = _scale_material.duplicate()
 		for i in range(new_reputation):
 			hearts[i].material = _heart_scale_material
 		_pop(_heart_scale_material)
