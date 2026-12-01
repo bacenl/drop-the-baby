@@ -128,6 +128,9 @@ func _pop(scale_material: ShaderMaterial) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart") and (Global.is_playing() or Global.is_game_over()):
+		Global.start_game()
+		return
 	if Global.is_game_over() and _can_restart:
 		if event.is_action_pressed("accelerate"):
 			Global.start_game()

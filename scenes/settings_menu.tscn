@@ -219,6 +219,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Main menu"
 
+[node name="Restart" type="Button" parent="Overlay/Center/Card/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Start the run again (R)"
+text = "Restart"
+
 [node name="Done" type="Button" parent="Overlay/Center/Card/Rows/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)

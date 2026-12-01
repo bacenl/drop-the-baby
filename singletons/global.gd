@@ -123,6 +123,7 @@ func go_to_main_menu() -> void:
 
 # Signal callbacks
 func _on_game_started() -> void:
+	get_tree().paused = false  # A restart can come from the paused settings menu.
 	score = 0
 	reputation = START_REPUTATION
 	current_state = GameState.PLAYING

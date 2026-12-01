@@ -155,6 +155,7 @@ func _drop_all_babies() -> void:
 
 
 func _on_game_started() -> void:
+	_discard_cargo()
 	jail.hide()
 	jail_animation.stop()
 	trail_points.clear()
@@ -162,15 +163,19 @@ func _on_game_started() -> void:
 	trail_fading = false
 
 
-func _on_return_to_main_menu() -> void:
-	jail.hide()
-	jail_animation.stop()
-	# Leaving mid-run: discard carried babies so the next run starts empty.
+## Leaving or restarting mid-run: the next run starts with an empty duck.
+func _discard_cargo() -> void:
 	for baby in baby_array:
 		if is_instance_valid(baby):
 			baby.queue_free()
 	baby_array.clear()
 	_broadcast_cargo()
+
+
+func _on_return_to_main_menu() -> void:
+	jail.hide()
+	jail_animation.stop()
+	_discard_cargo()
 
 
 func _update_trail(delta: float) -> void:

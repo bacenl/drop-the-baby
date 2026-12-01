@@ -29,6 +29,7 @@ var _experiment_buttons: Dictionary = {}  # id -> Button
 @onready var _experiments_header: Label = %ExperimentsHeader
 @onready var _reset_button: Button = %ResetExperiments
 @onready var _main_menu_button: Button = %MainMenu
+@onready var _restart_button: Button = %Restart
 @onready var _done_button: Button = %Done
 
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_open_button.pressed.connect(open)
 	_done_button.pressed.connect(close)
 	_main_menu_button.pressed.connect(_on_main_menu_pressed)
+	_restart_button.pressed.connect(_on_restart_pressed)
 	_reset_button.pressed.connect(Experiments.reset_all)
 	_music_button.pressed.connect(_toggle_mute.bind(_music_button, &"Music"))
 	_sound_button.pressed.connect(_toggle_mute.bind(_sound_button, &"SFX"))
@@ -73,6 +75,7 @@ func open() -> void:
 	else:
 		get_tree().paused = true
 	_main_menu_button.visible = not Global.is_in_menu()
+	_restart_button.visible = not Global.is_in_menu()
 	_open_button.hide()
 	_overlay.show()
 	_done_button.grab_focus()
@@ -88,6 +91,13 @@ func close() -> void:
 	else:
 		get_tree().paused = false
 	_paused_run = false
+
+
+func _on_restart_pressed() -> void:
+	_paused_run = false
+	_overlay.hide()
+	_open_button.show()
+	Global.start_game()  # Also unpauses the tree.
 
 
 func _on_main_menu_pressed() -> void:
