@@ -1,60 +1,48 @@
-[gd_scene load_steps=7 format=3 uid="uid://ds4gsxac0h7lp"]
+[gd_scene format=3 uid="uid://ds4gsxac0h7lp"]
 
 [ext_resource type="Script" uid="uid://cnfla0fe3lnx7" path="res://scenes/main_menu_overlay.gd" id="1_l6cm7"]
 [ext_resource type="Texture2D" uid="uid://cn3u05pnbtqay" path="res://resources/art/logo_duck.PNG" id="2_ekxnf"]
 
-[sub_resource type="Animation" id="Animation_ekxnf"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("..:modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(1, 1, 1, 0)]
-}
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.055, 0.078, 0.188, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.953, 0.839, 0.45)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
 
-[sub_resource type="Animation" id="Animation_l6cm7"]
-resource_name = "main_menu_in"
-length = 0.7
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("..:modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.7),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
-}
+[sub_resource type="StyleBoxFlat" id="StyleBox_start"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.078, 0.188, 0.86)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.953, 0.839, 1)
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
 
-[sub_resource type="Animation" id="Animation_bqqt6"]
-resource_name = "main_menu_out"
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("..:modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 1),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_ekxnf"]
-_data = {
-&"RESET": SubResource("Animation_ekxnf"),
-&"main_menu_in": SubResource("Animation_l6cm7"),
-&"main_menu_out": SubResource("Animation_bqqt6")
-}
+[sub_resource type="StyleBoxFlat" id="StyleBox_keycap"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(1, 0.953, 0.839, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="MainMenuOverlay" type="Control"]
 modulate = Color(1, 1, 1, 0)
@@ -64,94 +52,185 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_l6cm7")
 
-[node name="ControlsGroup" type="MarginContainer" parent="."]
+[node name="Logo" type="TextureRect" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -5.0
+offset_top = -222.0
+offset_right = 435.0
+offset_bottom = 218.0
 grow_vertical = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="HBoxContainer" type="HBoxContainer" parent="ControlsGroup"]
-layout_mode = 2
-
-[node name="third" type="Control" parent="ControlsGroup/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Middle" type="VBoxContainer" parent="ControlsGroup/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Fill" type="Control" parent="ControlsGroup/HBoxContainer/Middle"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="InstructionsWrapper" type="MarginContainer" parent="ControlsGroup/HBoxContainer/Middle"]
-layout_mode = 2
-theme_override_constants/margin_bottom = 48
-
-[node name="Instructions" type="Label" parent="ControlsGroup/HBoxContainer/Middle/InstructionsWrapper"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 30
-text = "Press <Space> to start"
-horizontal_alignment = 1
-
-[node name="LogoBaby" type="Sprite2D" parent="ControlsGroup/HBoxContainer/Middle"]
-position = Vector2(196, 96)
-scale = Vector2(0.1, 0.1)
+mouse_filter = 2
 texture = ExtResource("2_ekxnf")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Right" type="Control" parent="ControlsGroup/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Instructions" type="Label" parent="ControlsGroup/HBoxContainer/Right"]
+[node name="HowToPlay" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -329.0
-offset_top = -72.5
-offset_bottom = 72.5
+offset_left = -310.0
+offset_top = -95.0
+offset_right = -40.0
+offset_bottom = 95.0
 grow_horizontal = 0
 grow_vertical = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "Hold <Space> to dip down
-Press <D> to drop baby
-Catch babies before they burn
-Then deliver them!"
-horizontal_alignment = 2
-vertical_alignment = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
 
-[node name="Authors" type="Label" parent="ControlsGroup/HBoxContainer/Right"]
+[node name="Rows" type="VBoxContainer" parent="HowToPlay"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="HowToPlay/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.576, 0.663, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "HOW TO PLAY"
+
+[node name="Dive" type="HBoxContainer" parent="HowToPlay/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="HowToPlay/Rows/Dive"]
+custom_minimum_size = Vector2(58, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="HowToPlay/Rows/Dive/Key"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 17
+text = "Space"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="HowToPlay/Rows/Dive"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "hold to dive"
+
+[node name="Drop" type="HBoxContainer" parent="HowToPlay/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="HowToPlay/Rows/Drop"]
+custom_minimum_size = Vector2(58, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="HowToPlay/Rows/Drop/Key"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 17
+text = "D"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="HowToPlay/Rows/Drop"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "drop next baby"
+
+[node name="Goal" type="Label" parent="HowToPlay/Rows"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 0.85)
+theme_override_font_sizes/font_size = 17
+text = "Catch the baby, then drop the baby on its corresponding color's continent!"
+autowrap_mode = 3
+
+[node name="StartPrompt" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -112.0
+offset_top = -102.0
+offset_right = 112.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_start")
+
+[node name="Row" type="HBoxContainer" parent="StartPrompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Key" type="PanelContainer" parent="StartPrompt/Row"]
+custom_minimum_size = Vector2(72, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="StartPrompt/Row/Key"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 20
+text = "Space"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="StartPrompt/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 26
+text = "to start"
+
+[node name="Best" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -44.0
+offset_right = 100.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.576, 0.663, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+text = "Best 0"
+horizontal_alignment = 1
+
+[node name="Authors" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -215.0
-offset_top = -34.0
+offset_left = -240.0
+offset_top = -40.0
+offset_right = -22.0
+offset_bottom = -18.0
 grow_horizontal = 0
 grow_vertical = 0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.576, 0.663, 0.8, 1)
+theme_override_font_sizes/font_size = 16
 text = "By Team 45 Inches"
 horizontal_alignment = 2
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="ControlsGroup"]
-libraries = {
-&"": SubResource("AnimationLibrary_ekxnf")
-}

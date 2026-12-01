@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scenes/zone_glow.gd" id="18_glow"]
 [ext_resource type="Script" path="res://scenes/altitude_ring.gd" id="19_ring"]
 [ext_resource type="PackedScene" path="res://scenes/next_drop_vignette.tscn" id="16_vignette"]
-[ext_resource type="Script" uid="uid://demwxuajaxmut" path="res://scenes/main_camera.gd" id="2_trceg"]
 [ext_resource type="Script" uid="uid://sj875uyeejeo" path="res://singletons/baby_factory.gd" id="3_sugp2"]
 [ext_resource type="Script" uid="uid://dns2bfa3j3fhd" path="res://scenes/earth.gd" id="3_tbgi4"]
 [ext_resource type="Texture2D" uid="uid://dky430t3e3gn" path="res://resources/art/earth/sea.PNG" id="3_tefeu"]
@@ -41,7 +40,6 @@ position = Vector2(0, -149)
 scale = Vector2(0.6, 0.6)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-script = ExtResource("2_trceg")
 
 [node name="BabyFactory" type="Node2D" parent="."]
 script = ExtResource("3_sugp2")
