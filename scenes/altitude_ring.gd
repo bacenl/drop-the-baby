@@ -1,8 +1,10 @@
 extends Node2D
 
-## Dashed ring at the duck's lowest orbit: diving stops here.
+## Dashed rings at the duck's lowest and highest orbit: the limits of a dive
+## and of a climb.
 
-const RADIUS: float = DuckMotion.MIN_RADIUS
+const RADII: Array[float] = [DuckMotion.MIN_RADIUS, DuckMotion.MAX_RADIUS]
+## Dashes on the inner ring; the outer ring gets more, so dashes stay the same length.
 const DASHES: int = 72
 ## Fraction of each dash step that is drawn.
 const DASH_FILL: float = 0.55
@@ -12,16 +14,18 @@ const POINTS_PER_DASH: int = 4
 
 
 func _draw() -> void:
-	var step := TAU / DASHES
-	for dash in DASHES:
-		var start := dash * step
-		draw_arc(
-			Global.CENTER,
-			RADIUS,
-			start,
-			start + step * DASH_FILL,
-			POINTS_PER_DASH,
-			COLOR,
-			WIDTH,
-			true
-		)
+	for radius in RADII:
+		var dashes := roundi(DASHES * radius / RADII[0])
+		var step := TAU / dashes
+		for dash in dashes:
+			var start := dash * step
+			draw_arc(
+				Global.CENTER,
+				radius,
+				start,
+				start + step * DASH_FILL,
+				POINTS_PER_DASH,
+				COLOR,
+				WIDTH,
+				true
+			)
