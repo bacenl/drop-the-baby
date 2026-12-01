@@ -63,6 +63,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"comet",
 		"description": "Long white streak, or a short tail in the baby's colour.",
 	},
+	{
+		"id": &"baby_burn",
+		"label": "Burning baby",
+		"variants": [&"classic", &"flame"],
+		"default": &"flame",
+		"description": "Recolour the baby orange, or keep its colour and add a flame plume.",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).

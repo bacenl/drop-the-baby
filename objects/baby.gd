@@ -10,6 +10,16 @@ const COMET_SECONDS: float = 0.6
 const COMET_MIN_LENGTH: float = 55.0
 const COMET_MAX_LENGTH: float = 170.0
 const COMET_WIDTH: float = 40.0
+const FLAME_MATERIAL: ShaderMaterial = preload("res://resources/shaders/flame_plume_material.tres")
+## Planet surface radius (world px); burn progress runs from duck.MAX_RADIUS to here.
+const EARTH_RADIUS: float = 63.0
+## "flame" burn: plume size in the baby's local space, and how far below the baby's
+## centre its base sits (so the fire wraps the baby instead of floating behind it).
+const FLAME_SIZE: Vector2 = Vector2(90.0, 120.0)
+const FLAME_BASE_OFFSET: float = 22.0
+## Sprite tint at full burn progress; keeps the zone colour readable.
+const SCORCH_TINT: Color = Color(1.0, 0.72, 0.55)
+const FLAME_TEXTURE_SIZE: Vector2i = Vector2i(16, 32)
 
 var fire_material = preload("res://resources/shaders/fire_material.tres")
 var burning_sound = preload("res://resources/sounds/sfx/burning.wav")
@@ -25,6 +35,7 @@ var burn_material: ShaderMaterial
 var is_resolved: bool = false
 var burn_audio_player: AudioStreamPlayer2D
 var _streak_material: Material
+var _flame: Sprite2D
 var _streak_width: float
 
 @onready var sprite: Sprite2D = $"Sprite2D"
@@ -89,47 +100,64 @@ func _update_burning() -> void:
 		add_child(burn_audio_player)
 		burn_audio_player.play()
 
-		var original_material = sprite.material
-		burn_material = fire_material.duplicate()
-		# Copy tint parameters from original material
-		burn_material.set_shader_parameter(
-			"original_color_weight", original_material.get_shader_parameter("original_color_weight")
-		)
-		burn_material.set_shader_parameter(
-			"tint_color", original_material.get_shader_parameter("tint_color")
-		)
-		burn_material.set_shader_parameter(
-			"tolerance", original_material.get_shader_parameter("tolerance")
-		)
-		burn_material.set_shader_parameter(
-			"blacklist_color_1", original_material.get_shader_parameter("blacklist_color_1")
-		)
-		burn_material.set_shader_parameter(
-			"blacklist_color_2", original_material.get_shader_parameter("blacklist_color_2")
-		)
-		burn_material.set_shader_parameter(
-			"blacklist_color_3", original_material.get_shader_parameter("blacklist_color_3")
-		)
-		burn_material.set_shader_parameter(
-			"blacklist_color_4", original_material.get_shader_parameter("blacklist_color_4")
-		)
-		burn_material.set_shader_parameter(
-			"blacklist_color_5", original_material.get_shader_parameter("blacklist_color_5")
-		)
-		burn_material.set_shader_parameter(
-			"blacklist_color_6", original_material.get_shader_parameter("blacklist_color_6")
-		)
-		sprite.material = burn_material
+		if Experiments.is_variant(&"baby_burn", &"flame"):
+			_ignite_flame()
+		else:
+			_ignite_classic()
 
 	if is_burning:
 		# Calculate burn progress: 1.0 at MAX_RADIUS, 0.0 at origin
 		var burn_progress = clamp(distance_from_center / duck.MAX_RADIUS, 0.0, 1.0)
-		burn_material.set_shader_parameter("y_position_2", burn_progress)
-		burn_material.set_shader_parameter("transparency", 1.0)
+		if burn_material:
+			burn_material.set_shader_parameter("y_position_2", burn_progress)
+			burn_material.set_shader_parameter("transparency", 1.0)
+		if _flame:
+			var heat := clampf(
+				inverse_lerp(duck.MAX_RADIUS, EARTH_RADIUS, distance_from_center), 0.0, 1.0
+			)
+			(_flame.material as ShaderMaterial).set_shader_parameter("intensity", heat)
+			sprite.self_modulate = Color.WHITE.lerp(SCORCH_TINT, heat)
 		# Volume: 50% at MAX_RADIUS (burn_progress=1.0) to 100% at origin (burn_progress=0.0)
 		# linear_to_db converts linear volume (0.0-1.0) to decibels
 		var volume_linear = lerp(1.0, 0.5, burn_progress)
 		burn_audio_player.volume_db = linear_to_db(volume_linear)
+
+
+## Original burn: recolour the whole sprite with the fire gradient shader.
+func _ignite_classic() -> void:
+	var original_material := sprite.material as ShaderMaterial
+	burn_material = fire_material.duplicate()
+	# Copy tint parameters from original material
+	for param in [
+		"original_color_weight",
+		"tint_color",
+		"tolerance",
+		"blacklist_color_1",
+		"blacklist_color_2",
+		"blacklist_color_3",
+		"blacklist_color_4",
+		"blacklist_color_5",
+		"blacklist_color_6",
+	]:
+		burn_material.set_shader_parameter(param, original_material.get_shader_parameter(param))
+	sprite.material = burn_material
+
+
+## Flame burn: keep the zone-coloured sprite (burning babies can still be caught)
+## and add a procedural flame plume trailing away from the planet.
+func _ignite_flame() -> void:
+	_flame = Sprite2D.new()
+	# Blank quad: the shader draws everything and only needs the 0..1 UVs.
+	var image := Image.create(FLAME_TEXTURE_SIZE.x, FLAME_TEXTURE_SIZE.y, false, Image.FORMAT_RGBA8)
+	_flame.texture = ImageTexture.create_from_image(image)
+	_flame.scale = FLAME_SIZE / Vector2(FLAME_TEXTURE_SIZE)
+	# Local -y points away from the planet; the plume's base (bottom) wraps the baby.
+	_flame.position = Vector2(0.0, -FLAME_SIZE.y * 0.5 + FLAME_BASE_OFFSET)
+	var flame_material := FLAME_MATERIAL.duplicate() as ShaderMaterial
+	flame_material.set_shader_parameter("seed", randf() * 100.0)
+	_flame.material = flame_material
+	add_child(_flame)
+	move_child(_flame, 0)  # Behind the sprite.
 
 
 func _set_target_zone() -> void:
@@ -141,7 +169,11 @@ func reset_burn() -> void:
 	if is_burning:
 		is_burning = false
 		sprite.material = Global.zone_material(target_zone)
+		sprite.self_modulate = Color.WHITE
 		burn_material = null
+		if _flame:
+			_flame.queue_free()
+			_flame = null
 		_stop_burn_audio()
 
 
@@ -209,9 +241,10 @@ func _lost() -> void:
 		else:
 			Global.baby_land_lost.emit()
 			_spawn_effect.call_deferred(BabyEffect.BabyOutcomes.BAD)
-	elif is_burning and burn_material:
+	elif is_burning:
 		_reparent_to_earth.call_deferred()
-		burn_material.set_shader_parameter("y_position_2", 0.0)
+		if burn_material:
+			burn_material.set_shader_parameter("y_position_2", 0.0)
 		_fade_out()
 	else:
 		queue_free.call_deferred()
@@ -234,7 +267,10 @@ func _reparent_to_earth() -> void:
 
 func _fade_out() -> void:
 	var tween = create_tween()
-	tween.tween_method(_set_burn_transparency, 1.0, 0.0, 0.5)
+	if burn_material:
+		tween.tween_method(_set_burn_transparency, 1.0, 0.0, 0.5)
+	else:
+		tween.tween_property(self, "modulate:a", 0.0, 0.5)
 	tween.tween_callback(queue_free)
 
 
