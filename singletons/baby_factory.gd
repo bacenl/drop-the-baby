@@ -164,6 +164,7 @@ func snapshot(babies_out: Array[Baby] = [], end_of_frame: bool = false) -> Spawn
 	world.earth_rotation = _earth.rotation
 	world.earth_spin = _earth.ROTATION_SPEED
 	world.arcs = _get_zone_arcs()
+	world.view_half = get_viewport().get_visible_rect().size * 0.5
 	for node in get_tree().get_nodes_in_group("babies"):
 		var baby := node as Baby
 		if baby.is_collected or baby.is_resolved or not baby.is_falling:

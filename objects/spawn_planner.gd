@@ -14,7 +14,8 @@ extends RefCounted
 ## it would really play; tests/spawn_guarantee_test checks that by playing the
 ## real game with the same policy. On top of that, each spawn must also survive
 ## two "reaction time" probes that start with forced, unhelpful input and use a
-## smaller catch radius. Continents are narrowed for drops throughout. The
+## smaller catch radius. In every run the bot only chases a baby once it has
+## been on screen for REACTION_TIME. Continents are narrowed for drops throughout. The
 ## search is not complete: some winnable spawns are rejected.
 ##
 ## Everything here is pure: no nodes, no engine state. BabyFactory builds the
@@ -44,8 +45,12 @@ const ARC_MARGIN: float = 0.08
 const DROP_COOLDOWN_STEPS: int = 6
 ## Inside this time to a catch the policy commits to the catch orbit (s).
 const FINAL_APPROACH: float = 0.35
-## Forced, unhelpful input at the start of a verification run (15 steps = 0.25 s).
-const REACTION_STEPS: int = 15
+## Reaction time (s): how long a baby must have been on screen before the
+## policy may chase it, and how long the probes force unhelpful input for.
+const REACTION_TIME: float = 0.1
+const REACTION_STEPS: int = 6
+## A baby counts as on screen once its centre is this far inside the view (px).
+const SEEN_INSET: float = 15.0
 const HORIZON_STEPS: int = 540
 ## Catch orders tried: 0 = most urgent baby first, 1 = second most urgent first.
 const VARIANTS: int = 2
@@ -81,6 +86,12 @@ class World:
 	var baby_fall := PackedFloat64Array()
 	var baby_zone := PackedInt32Array()
 	var baby_state := PackedByteArray()
+	## Radius below which the player has seen the baby and had time to react.
+	## Babies enter at the screen edge, so one falling straight down or up is
+	## seen much later (and lower) than one coming in from the side.
+	var baby_seen := PackedFloat64Array()
+	## Half the size of the visible world, centred on the planet. Set before add_baby().
+	var view_half := Vector2(576.0, 324.0)
 	var drop_cooldown := 0
 	## A drop was pressed last step; the duck releases the baby in this one.
 	var drop_queued := false
@@ -95,6 +106,12 @@ class World:
 		baby_fall.append(fall_speed)
 		baby_zone.append(zone)
 		baby_state.append(PENDING)
+		var direction := Vector2.from_angle(angle)
+		var edge := minf(
+			view_half.x / maxf(absf(direction.x), 0.001),
+			view_half.y / maxf(absf(direction.y), 0.001)
+		)
+		baby_seen.append(edge - SEEN_INSET - fall_speed * REACTION_TIME)
 		return baby_state.size() - 1
 
 	func pending_count() -> int:
@@ -113,6 +130,8 @@ class World:
 		copy.baby_fall = baby_fall
 		copy.baby_zone = baby_zone
 		copy.baby_state = baby_state.duplicate()
+		copy.baby_seen = baby_seen
+		copy.view_half = view_half
 		copy.drop_cooldown = drop_cooldown
 		copy.drop_queued = drop_queued
 		copy.catch_distance = catch_distance
@@ -223,14 +242,15 @@ static func _over_zone(w: World, zone: int) -> bool:
 	return absf(angle_difference(arc.x, in_earth_frame)) <= arc.y - ARC_MARGIN
 
 
-## Index of the pending baby to go for, or -1.
+## Index of the pending baby to go for, or -1. Babies the player cannot have
+## seen yet are not chased: a fair plan may not rely on off-screen knowledge.
 static func _pick_baby(w: World, variant: int) -> int:
 	var first := -1
 	var second := -1
 	var first_time := INF
 	var second_time := INF
 	for i in w.baby_state.size():
-		if w.baby_state[i] != PENDING:
+		if w.baby_state[i] != PENDING or w.baby_radius[i] > w.baby_seen[i]:
 			continue
 		var time_left := w.baby_radius[i] / w.baby_fall[i]
 		if time_left < first_time:
