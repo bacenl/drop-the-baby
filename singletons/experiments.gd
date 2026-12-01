@@ -77,6 +77,13 @@ const DEFINITIONS: Array[Dictionary] = [
 		"default": &"sticker",
 		"description": "Text HUD, or capacity bar + hearts + score + key hints.",
 	},
+	{
+		"id": &"background_render",
+		"label": "Background",
+		"variants": [&"full", &"buffered"],
+		"default": &"buffered",
+		"description": "Buffered draws the nebula small and upscales it (much faster).",
+	},
 ]
 
 ## When false, set_variant() changes only this session (used by tests).
