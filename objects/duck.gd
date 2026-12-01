@@ -8,6 +8,8 @@ const MIN_RADIUS: float = 150
 const MAX_RADIUS: float = 265
 const TRAIL_POINT_COUNT: int = 30
 const TRAIL_POINT_LIFETIME: float = 0.5
+## Catmull-Rom points inserted per trail segment to hide per-frame corners.
+const TRAIL_SUBDIVISIONS: int = 3
 
 var curr_radius: float
 var curr_speed: float
@@ -178,4 +180,37 @@ func _update_trail(delta: float) -> void:
 	for point in trail_points:
 		local_points.append(to_local(point.position))
 
-	line.points = local_points
+	line.points = _smooth(local_points)
+
+
+## Catmull-Rom subdivision so the trail bends smoothly instead of per-frame segments.
+func _smooth(points: PackedVector2Array) -> PackedVector2Array:
+	if points.size() < 3:
+		return points
+	var result: PackedVector2Array = []
+	var last := points.size() - 1
+	for i in last:
+		var p0 := points[maxi(i - 1, 0)]
+		var p1 := points[i]
+		var p2 := points[i + 1]
+		var p3 := points[mini(i + 2, last)]
+		result.append(p1)
+		for step in range(1, TRAIL_SUBDIVISIONS + 1):
+			var t := float(step) / (TRAIL_SUBDIVISIONS + 1)
+			result.append(_catmull_rom(p0, p1, p2, p3, t))
+	result.append(points[last])
+	return result
+
+
+func _catmull_rom(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector2:
+	var t2 := t * t
+	var t3 := t2 * t
+	return (
+		0.5
+		* (
+			2.0 * p1
+			+ (p2 - p0) * t
+			+ (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+			+ (3.0 * p1 - p0 - 3.0 * p2 + p3) * t3
+		)
+	)
