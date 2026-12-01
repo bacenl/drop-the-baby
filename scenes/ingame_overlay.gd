@@ -8,6 +8,8 @@ enum HudState { HIDDEN, PLAYING, GAME_OVER }
 
 const LOST_HEART_MODULATE := Color(0.45, 0.5, 0.7, 0.4)
 const HINT_FADE_SECONDS := 0.6
+const NEW_BEST_COLOR := Color(1.0, 0.824, 0.29)
+const BEST_COLOR := Color(0.576, 0.663, 0.8)
 
 var _score_scale_material: ShaderMaterial = preload(
 	"res://resources/shaders/ui_scale_material.tres"
@@ -43,6 +45,9 @@ var _hints_dismissed := false
 ]
 @onready var sticker_score_label: Label = $Sticker/LivesScore/Score
 @onready var sticker_hints: Control = $Sticker/Hints
+@onready var game_over_card: Control = $Sticker/GameOverCard
+@onready var game_over_score: Label = $Sticker/GameOverCard/Rows/Score
+@onready var game_over_best: Label = $Sticker/GameOverCard/Rows/Best
 
 
 func _ready() -> void:
@@ -88,11 +93,19 @@ func _on_game_ended(_final_score: int) -> void:
 	else:
 		high_score_label.text = "High Score: %d" % high
 
-	# Fade in the middle overlay
-	middle.modulate.a = 0.0
-	middle.show()
+	game_over_score.text = str(score)
+	var new_best := score >= high and score > 0
+	game_over_best.text = "New best!" if new_best else "Best %d" % high
+	game_over_best.add_theme_color_override(
+		"font_color", NEW_BEST_COLOR if new_best else BEST_COLOR
+	)
+
+	# Fade in the game-over panel for the active HUD style.
+	var panel: Control = game_over_card if _is_sticker() else middle
+	panel.modulate.a = 0.0
+	panel.show()
 	var tween = create_tween()
-	tween.tween_property(middle, "modulate:a", 1.0, 0.5)
+	tween.tween_property(panel, "modulate:a", 1.0, 0.5)
 	tween.finished.connect(func(): _can_restart = true)
 
 
@@ -136,13 +149,16 @@ func _set_hud_state(state: HudState) -> void:
 	var playing := state == HudState.PLAYING
 	var shown := state != HudState.HIDDEN
 	var classic := not _is_sticker()
-	# Game over keeps lives and score up (as the classic HUD always did).
+	# Classic keeps lives and score up at game over, as it always did.
 	top_right.visible = classic and shown
 	top_left.visible = classic and playing
 	sticker.visible = not classic and shown
 	sticker_capacity.visible = playing
-	sticker_lives_score.visible = shown
+	# The game-over card repeats the score, so lives/score give way to it.
+	sticker_lives_score.visible = playing
 	sticker_hints.visible = playing and not _hints_dismissed
+	game_over_card.visible = state == HudState.GAME_OVER
+	middle.visible = classic and state == HudState.GAME_OVER
 
 
 ## Key hints stay up until the player's first delivery of the run.

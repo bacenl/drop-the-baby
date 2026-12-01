@@ -18,6 +18,22 @@ corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.055, 0.078, 0.188, 0.86)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.953, 0.839, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_keycap"]
 content_margin_left = 8.0
 content_margin_right = 8.0
@@ -322,3 +338,107 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
 theme_override_font_sizes/font_size = 18
 text = "drop next baby"
+
+[node name="GameOverCard" type="PanelContainer" parent="Sticker"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -274.0
+offset_top = -110.0
+offset_right = -14.0
+offset_bottom = 110.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Rows" type="VBoxContainer" parent="Sticker/GameOverCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="Caption" type="Label" parent="Sticker/GameOverCard/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.576, 0.663, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="Score" type="Label" parent="Sticker/GameOverCard/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 64
+text = "0"
+horizontal_alignment = 1
+
+[node name="Best" type="Label" parent="Sticker/GameOverCard/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.576, 0.663, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "Best 0"
+horizontal_alignment = 1
+
+[node name="Gap" type="Control" parent="Sticker/GameOverCard/Rows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Actions" type="VBoxContainer" parent="Sticker/GameOverCard/Rows"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Again" type="HBoxContainer" parent="Sticker/GameOverCard/Rows/Actions"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Sticker/GameOverCard/Rows/Actions/Again"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="Sticker/GameOverCard/Rows/Actions/Again/Key"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 17
+text = "Space"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Sticker/GameOverCard/Rows/Actions/Again"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "play again"
+
+[node name="Menu" type="HBoxContainer" parent="Sticker/GameOverCard/Rows/Actions"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Sticker/GameOverCard/Rows/Actions/Menu"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_keycap")
+
+[node name="Label" type="Label" parent="Sticker/GameOverCard/Rows/Actions/Menu/Key"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.055, 0.078, 0.188, 1)
+theme_override_font_sizes/font_size = 17
+text = "Esc"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Sticker/GameOverCard/Rows/Actions/Menu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.953, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "main menu"

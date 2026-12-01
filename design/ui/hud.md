@@ -19,6 +19,11 @@ carry the information. Keep copy to a minimum.
 - **Bottom centre.** Key hints (`Space` hold to dive · `D` drop next baby). They fade out after
   the first delivery of each run.
 
+- **Game over (`gameover.svg`):** a card at right centre with `GAME OVER`, the score at 64px,
+  `Best n` (or yellow `New best!`), then `Space` play again and `Esc` main menu. It replaces
+  the top-right score for that screen. It sits right of the duck's orbit (x 311–841 on the
+  canvas), so the jailed duck is never covered.
+
 **Deliberate deviations from the SVG.** Hearts use the game's `heart.png`, not the mockup's
 vector hearts. The next-slot ring is a navy border plus white glow rather than a white ring;
 the in-engine check showed a white ring vanishes on white (zone 6) babies.
@@ -27,6 +32,9 @@ the in-engine check showed a white ring vanishes on white (zone 6) babies.
 1. Mockup v1: the `D` key sat beside slot 3, not the bottom slot. Moved it to the next-drop slot.
 2. Engine v1: a white baby in the next slot made slot and ring merge. Switched to navy border +
    glow. The score also sat too far below its caption; tightened the spacing.
-3. Settings: with 8 A/B rows the card overflowed 648px and hid Done. The A/B rows now scroll
+3. Game over v1 put the card bottom-centre, where it covered the jailed duck (the orbit spans
+   almost the full height). Moved it right of the orbit. In engine the content was top-heavy;
+   centred it. Space restart and Esc → menu (settings stays closed) checked through real input.
+4. Settings: with 8 A/B rows the card overflowed 648px and hid Done. The A/B rows now scroll
    (capped at about 4 rows) with an explicit focus chain. Checked with real `ui_up`/`ui_down`
    input through every row and back.
